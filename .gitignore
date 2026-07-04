@@ -2,7 +2,10 @@ vendor/
 .idea/
 composer.phar
 .phpunit.result.cache
+.phpunit.cache/
 coverage.xml
 clover.xml
 .php_cs.cache
 .php-cs-fixer.cache
+test/cache/
+test/coverage/

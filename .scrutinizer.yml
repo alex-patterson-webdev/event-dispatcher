@@ -1,25 +1,18 @@
 build:
   image: default-bionic
   environment:
-    php: 8.1
+    php:
+      version: "8.4"
   project_setup:
     override:
       - 'true'
   tests:
     override:
+      - command: composer install --prefer-dist --no-progress
       - php-scrutinizer-run
-      - command: phpcs-run
+      - command: composer qa
 checks:
   php: true
-coding_style:
-  php:
-    spaces:
-      general:
-        linefeed_character: return-newline
-      before_parentheses:
-        closure_definition: true
-      around_operators:
-        concatenation: true
 filter:
   dependency_paths:
     - "vendor/"
