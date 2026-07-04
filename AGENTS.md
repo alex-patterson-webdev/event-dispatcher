@@ -3,11 +3,9 @@
 ## Repository Role
 
 - This repository is a pure PSR-oriented component library.
-- It is not an ARP application module.
-- Keep runtime code framework-agnostic and reusable by ARP and non-ARP consumers.
-- Do not add `src/Module.php`, `config/module.config.php`, ARP bootstrap integration, ARP/Laminas container factories,
-  database services, queue services, web server services, or application runtime wiring.
-- ARP and Laminas integration belongs in consuming packages such as `app` or `laminas-event`.
+- Keep runtime code framework-agnostic and reusable by any PHP consumer.
+- Do not add application bootstrap, configuration loading, container factories, database services, queue services, web
+  server services, or application runtime wiring.
 
 ## Working Style
 
@@ -48,9 +46,11 @@
 - Use explicit mutating commands only when intended, such as `bin/composer cs-fix`.
 - Before finishing implementation work, run PHPUnit, PHPStan, and coding-standard checks, or report clearly why they could
   not be run.
+- GitLab CI is the project CI system. It runs Composer directly inside a PHP 8.4 job container.
+- `composer.lock` is intentionally not committed for this component library, so CI runs `composer update` before
+  platform checks and QA scripts.
 
 ## Documentation
 
 - Document public concepts and intentional behavior when they change.
-- Keep README guidance focused on component-library usage and boundaries.
-- Treat this repository as a component-library skeleton reference alongside `alex-patterson-webdev/middleware`.
+- Keep README guidance focused on standalone component-library usage.
