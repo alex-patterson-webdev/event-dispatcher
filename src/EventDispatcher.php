@@ -24,7 +24,7 @@ final class EventDispatcher extends AbstractEventDispatcher implements AddListen
     }
 
     /**
-     * @param iterable<callable> $listeners
+     * @param iterable<mixed> $listeners
      *
      * @throws EventListenerException
      */

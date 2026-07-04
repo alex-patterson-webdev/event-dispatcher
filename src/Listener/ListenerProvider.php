@@ -42,7 +42,7 @@ class ListenerProvider implements AddableListenerProviderInterface
     }
 
     /**
-     * @param iterable<callable> $listeners
+     * @param iterable<mixed> $listeners
      *
      * @throws EventListenerException  If the $event name cannot be resolved.
      */

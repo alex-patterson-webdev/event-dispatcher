@@ -12,7 +12,9 @@ interface ListenerCollectionInterface extends \IteratorAggregate, \Countable
     public function addListener(callable $listener, int $priority = 1): void;
 
     /**
-     * @param iterable<callable> $listeners
+     * @param iterable<mixed> $listeners
+     *
+     * @throws Exception\EventListenerException
      */
     public function addListeners(iterable $listeners, int $priority = 1): void;
 }

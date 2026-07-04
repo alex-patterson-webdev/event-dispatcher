@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher\Listener;
 
+use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use Arp\EventDispatcher\Listener\ListenerCollection;
 use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
 use PHPUnit\Framework\TestCase;
@@ -59,6 +60,20 @@ final class ListenerCollectionTest extends TestCase
         $collection->addListeners($listeners);
 
         $this->assertSame(count($listeners), $collection->count());
+    }
+
+    public function testAddListenersRejectsInvalidListenerEntries(): void
+    {
+        $collection = new ListenerCollection();
+
+        $this->expectException(EventListenerException::class);
+        $this->expectExceptionMessage('Event listeners must be callable; stdClass provided');
+
+        $collection->addListeners([
+            static function (): void {
+            },
+            new \stdClass(),
+        ]);
     }
 
     public function testEventListenersCanBeAddedViaConstructor(): void

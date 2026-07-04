@@ -39,7 +39,7 @@ final class LazyListenerTest extends TestCase
             sprintf(
                 'The method \'%s\' is not callable for lazy load factory \'%s\'',
                 '__invoke',
-                'array'
+                \stdClass::class
             )
         );
 
@@ -62,7 +62,7 @@ final class LazyListenerTest extends TestCase
             sprintf(
                 'The method \'%s\' is not callable for lazy load event listener \'%s\'',
                 '__invoke',
-                'array'
+                \stdClass::class
             )
         );
 
@@ -85,6 +85,25 @@ final class LazyListenerTest extends TestCase
         $lazyListener = new LazyListener($factory, $factoryMethod, $listenerMethod);
 
         $this->assertSame($expected, $lazyListener($event));
+    }
+
+    public function testExplicitFactoryMethodTakesPrecedenceOverInvokableFactory(): void
+    {
+        $factory = new class () {
+            public function __invoke(): callable
+            {
+                return static fn () => 'from-invoke';
+            }
+
+            public function create(): callable
+            {
+                return static fn () => 'from-create';
+            }
+        };
+
+        $lazyListener = new LazyListener($factory, 'create');
+
+        $this->assertSame('from-create', $lazyListener(new \stdClass()));
     }
 
     /**

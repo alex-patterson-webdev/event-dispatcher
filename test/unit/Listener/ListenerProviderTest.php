@@ -148,6 +148,22 @@ final class ListenerProviderTest extends TestCase
         $provider->getListenersForEvent($event);
     }
 
+    public function testAddListenersForEventWillThrowEventListenerExceptionForInvalidListeners(): void
+    {
+        $provider = new ListenerProvider($this->eventNameResolver);
+        $event = new \stdClass();
+
+        $this->eventNameResolver->expects($this->once())
+            ->method('resolveEventName')
+            ->with($event)
+            ->willReturn(\stdClass::class);
+
+        $this->expectException(EventListenerException::class);
+        $this->expectExceptionMessage('Event listeners must be callable; stdClass provided');
+
+        $provider->addListenersForEvent($event, [new \stdClass()]);
+    }
+
     /**
      * @dataProvider getAddListenerForEventData
      */

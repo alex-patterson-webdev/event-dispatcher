@@ -14,12 +14,17 @@ class LazyListener
 
     private string $listenerMethodName = '__invoke';
 
+    private bool $useFactoryMethod = false;
+
     public function __construct(
         callable|object $factory,
         ?string $factoryMethodName = null,
         ?string $listenerMethodName = null,
     ) {
-        if (is_callable($factory)) {
+        if (is_object($factory) && null !== $factoryMethodName) {
+            $this->factory = $factory;
+            $this->useFactoryMethod = true;
+        } elseif (is_callable($factory)) {
             $this->factory = $factory(...);
         } elseif (is_object($factory)) {
             $this->factory = $factory;
@@ -34,7 +39,7 @@ class LazyListener
      */
     public function __invoke(object $event): mixed
     {
-        $factory = is_callable($this->factory)
+        $factory = (!$this->useFactoryMethod && is_callable($this->factory))
             ? $this->factory
             : [$this->factory, $this->factoryMethodName];
 
@@ -45,7 +50,7 @@ class LazyListener
                 sprintf(
                     'The method \'%s\' is not callable for lazy load factory \'%s\'',
                     $this->factoryMethodName,
-                    gettype($factory)
+                    $this->getCallableTargetType($factory)
                 )
             );
         }
@@ -56,11 +61,20 @@ class LazyListener
                 sprintf(
                     'The method \'%s\' is not callable for lazy load event listener \'%s\'',
                     $this->listenerMethodName,
-                    gettype($listener)
+                    $this->getCallableTargetType($listener)
                 )
             );
         }
 
         return $listener($event);
+    }
+
+    private function getCallableTargetType(mixed $target): string
+    {
+        if (is_array($target) && isset($target[0]) && is_object($target[0])) {
+            return get_debug_type($target[0]);
+        }
+
+        return get_debug_type($target);
     }
 }
