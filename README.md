@@ -227,4 +227,4 @@ Coverage is optional and separate from the default local test command:
 bin/composer test-coverage
 ```
 
-Development tooling is pinned through `composer.lock` for repeatable QA.
+Development tooling is declared in `composer.json` and installed locally with Composer.
