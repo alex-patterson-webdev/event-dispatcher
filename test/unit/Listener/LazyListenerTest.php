@@ -21,7 +21,7 @@ final class LazyListenerTest extends TestCase
             }
         );
 
-        $this->assertIsCallable($listener);
+        $this->assertInstanceOf(LazyListener::class, $listener);
     }
 
     /**

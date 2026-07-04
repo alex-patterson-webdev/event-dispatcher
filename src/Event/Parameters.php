@@ -6,6 +6,9 @@ namespace Arp\EventDispatcher\Event;
 
 final class Parameters implements ParametersInterface
 {
+    /**
+     * @param array<string, mixed> $params
+     */
     public function __construct(private array $params = [])
     {
         $this->setParams($params);
@@ -28,6 +31,10 @@ final class Parameters implements ParametersInterface
 
     public function setParams(array $params): void
     {
+        foreach (array_keys($params) as $name) {
+            $this->assertStringKey($name);
+        }
+
         $this->removeParams();
         foreach ($params as $name => $value) {
             $this->setParam($name, $value);
@@ -41,12 +48,13 @@ final class Parameters implements ParametersInterface
         }
 
         foreach ($params as $name) {
+            $this->assertStringKey($name);
             $this->removeParam($name);
         }
     }
 
     /**
-     * @return array<int, mixed>
+     * @return list<string>
      */
     public function getKeys(): array
     {
@@ -60,6 +68,8 @@ final class Parameters implements ParametersInterface
 
     public function offsetExists(mixed $offset): bool
     {
+        $this->assertStringKey($offset);
+
         return $this->hasParam($offset);
     }
 
@@ -75,6 +85,8 @@ final class Parameters implements ParametersInterface
 
     public function offsetGet(mixed $offset): mixed
     {
+        $this->assertStringKey($offset);
+
         return $this->getParam($offset);
     }
 
@@ -88,6 +100,8 @@ final class Parameters implements ParametersInterface
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
+        $this->assertStringKey($offset);
+
         $this->setParam($offset, $value);
     }
 
@@ -98,6 +112,8 @@ final class Parameters implements ParametersInterface
 
     public function offsetUnset(mixed $offset): void
     {
+        $this->assertStringKey($offset);
+
         $this->removeParam($offset);
     }
 
@@ -111,10 +127,25 @@ final class Parameters implements ParametersInterface
     }
 
     /**
-     * @return \ArrayIterator<int|string, mixed>
+     * @return \ArrayIterator<string, mixed>
      */
     public function getIterator(): \ArrayIterator
     {
         return new \ArrayIterator($this->params);
+    }
+
+    /**
+     * @throws \InvalidArgumentException
+     */
+    private function assertStringKey(mixed $name): void
+    {
+        if (is_string($name)) {
+            return;
+        }
+
+        throw new \InvalidArgumentException(sprintf(
+            'Parameter keys must be strings; %s key provided',
+            get_debug_type($name)
+        ));
     }
 }

@@ -42,6 +42,8 @@ class ListenerProvider implements AddableListenerProviderInterface
     }
 
     /**
+     * @param iterable<callable> $listeners
+     *
      * @throws EventListenerException  If the $event name cannot be resolved.
      */
     public function addListenersForEvent(object|string $event, iterable $listeners, int $priority = 1): void

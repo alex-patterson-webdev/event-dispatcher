@@ -35,6 +35,9 @@ final class ImmutableParameters implements ParametersInterface
         return $this->parameters->getParams();
     }
 
+    /**
+     * @param array<string, mixed> $params
+     */
     public function setParams(array $params): void
     {
         // Ignore any updates to parameters to respect immutability
@@ -45,6 +48,9 @@ final class ImmutableParameters implements ParametersInterface
         // Ignore any updates to parameters to respect immutability
     }
 
+    /**
+     * @param list<string> $params
+     */
     public function removeParams(array $params = []): void
     {
         // Ignore any updates to parameters to respect immutability

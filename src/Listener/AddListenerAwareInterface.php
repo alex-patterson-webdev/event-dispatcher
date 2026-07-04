@@ -14,6 +14,8 @@ interface AddListenerAwareInterface
     public function addListenerForEvent(object|string $event, callable $listener, int $priority = 1): void;
 
     /**
+     * @param iterable<callable> $listeners
+     *
      * @throws EventListenerException
      */
     public function addListenersForEvent(object|string $event, iterable $listeners, int $priority = 1): void;

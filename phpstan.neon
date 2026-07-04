@@ -3,7 +3,6 @@ parameters:
   paths:
     - src/
     - test/
-  checkMissingIterableValueType: false
   ignoreErrors:
     - message: '#If condition is always false.#'
       path: src/AbstractEventDispatcher.php

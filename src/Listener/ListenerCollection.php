@@ -10,6 +10,9 @@ class ListenerCollection implements ListenerCollectionInterface
 
     private int $queueOrder = PHP_INT_MAX;
 
+    /**
+     * @param iterable<callable> $listeners
+     */
     public function __construct(iterable $listeners = [])
     {
         $this->listeners = new PriorityQueue();
@@ -19,6 +22,9 @@ class ListenerCollection implements ListenerCollectionInterface
         }
     }
 
+    /**
+     * @param iterable<callable> $listeners
+     */
     public function addListeners(iterable $listeners, int $priority = 1): void
     {
         foreach ($listeners as $listener) {

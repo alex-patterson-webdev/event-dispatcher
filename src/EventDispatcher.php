@@ -24,6 +24,8 @@ final class EventDispatcher extends AbstractEventDispatcher implements AddListen
     }
 
     /**
+     * @param iterable<callable> $listeners
+     *
      * @throws EventListenerException
      */
     public function addListenersForEvent(string|object $event, iterable $listeners, int $priority = 1): void

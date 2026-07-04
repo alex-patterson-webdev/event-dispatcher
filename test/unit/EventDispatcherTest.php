@@ -132,7 +132,6 @@ final class EventDispatcherTest extends TestCase
 
         $result = $eventDispatcher->dispatch($event);
 
-        $this->assertIsObject($result);
         $this->assertSame($result, $event);
     }
 
