@@ -227,4 +227,5 @@ Coverage is optional and separate from the default local test command:
 bin/composer test-coverage
 ```
 
-Development tooling is declared in `composer.json` and installed locally with Composer.
+Development tooling is declared in `composer.json` and installed locally with Composer. `composer.lock` is intentionally
+not committed for this library, so GitLab CI validates the current dependency set with `composer update`.
