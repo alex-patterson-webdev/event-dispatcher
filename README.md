@@ -1,9 +1,9 @@
-# Arp\EventDispatcher
+# alex-patterson-webdev/event-dispatcher
 
-PSR-14-oriented event dispatching components with listener-provider, event-name, and string-keyed parameter helpers.
+`alex-patterson-webdev/event-dispatcher` is a small PSR-14 event dispatcher component.
 
-This package is a pure PHP component library. It is not an ARP application module and it does not provide application
-bootstrap, module registration, container factories, or configuration loading.
+It provides event dispatchers, listener providers, listener collections, event-name resolution helpers, lazy listener
+support, and simple string-keyed event parameter bags.
 
 ## Requirements
 
@@ -16,28 +16,7 @@ bootstrap, module registration, container factories, or configuration loading.
 composer require alex-patterson-webdev/event-dispatcher
 ```
 
-## Component-Library Boundary
-
-This repository deliberately does not contain:
-
-- `src/Module.php`
-- `config/module.config.php`
-- application-level config loading
-- ARP or Laminas container factories
-- application bootstrap integration
-- database, queue, web server, or runtime service registration
-
-ARP-specific integration belongs in consuming packages such as `alex-patterson-webdev/app` or
-`alex-patterson-webdev/laminas-event`.
-
-## Core Concepts
-
-### EventDispatcher
-
-`Arp\EventDispatcher\EventDispatcher` implements `Psr\EventDispatcher\EventDispatcherInterface`.
-
-It requires an `Arp\EventDispatcher\Listener\AddableListenerProviderInterface`, commonly
-`Arp\EventDispatcher\Listener\ListenerProvider`.
+## Basic Usage
 
 ```php
 use Arp\EventDispatcher\EventDispatcher;
@@ -46,11 +25,21 @@ use Arp\EventDispatcher\Listener\ListenerProvider;
 $provider = new ListenerProvider();
 $dispatcher = new EventDispatcher($provider);
 
+$provider->addListenerForEvent(
+    UserRegistered::class,
+    static function (UserRegistered $event): void {
+        // Handle the event.
+    },
+);
+
 $event = new UserRegistered('alex@example.com');
 $dispatcher->dispatch($event);
 ```
 
-Dispatch behavior:
+`EventDispatcher` implements `Psr\EventDispatcher\EventDispatcherInterface` and uses a listener provider to find the
+listeners for each dispatched event.
+
+## Dispatch Behavior
 
 - `dispatch()` returns the same event object instance it receives.
 - Listeners receive that same event object.
@@ -60,13 +49,20 @@ Dispatch behavior:
 - `Psr\EventDispatcher\StoppableEventInterface` events stop later listeners when `isPropagationStopped()` returns
   `true`.
 
+## Core Concepts
+
+### EventDispatcher
+
+`Arp\EventDispatcher\EventDispatcher` accepts an
+`Arp\EventDispatcher\Listener\AddableListenerProviderInterface`, commonly
+`Arp\EventDispatcher\Listener\ListenerProvider`.
+
+It dispatches events and also exposes methods for adding listeners to the underlying provider.
+
 ### ImmutableEventDispatcher
 
-`Arp\EventDispatcher\ImmutableEventDispatcher` accepts any PSR listener provider and does not expose listener mutation
-methods.
-
-The dispatcher wrapper is immutable from its public API, but the provider object may still be mutable elsewhere if a
-consumer keeps another reference to it.
+`Arp\EventDispatcher\ImmutableEventDispatcher` accepts any PSR listener provider and exposes only the PSR dispatcher
+API. This is useful when dispatching should be available without also exposing listener registration methods.
 
 ### ListenerProvider
 
@@ -84,16 +80,19 @@ $provider->addListenerForEvent(
         // Handle the event.
     },
 );
+
+$provider->addListenersForEvent(UserRegistered::class, [
+    static function (UserRegistered $event): void {
+        // First listener.
+    },
+    static function (UserRegistered $event): void {
+        // Second listener.
+    },
+]);
 ```
 
-`addListenersForEvent()` accepts an iterable of callables. Invalid entries throw
+`addListenersForEvent()` accepts an iterable of callables. Invalid listener entries throw
 `Arp\EventDispatcher\Listener\Exception\EventListenerException`.
-
-The provider uses exact event-name matching. Registering a listener for a parent class or interface does not match child
-event objects unless a custom resolver returns that exact name.
-
-Provider reads currently create missing listener collections. Treat that as intentional unless an implementation pass
-explicitly changes and tests it.
 
 ### ListenerCollection And PriorityQueue
 
@@ -108,7 +107,56 @@ Ordering rules:
 Because dispatch iterates over a cloned queue, listeners added during a dispatch do not affect the active dispatch. They
 can affect later dispatches through the same provider.
 
-### LazyListener
+## Event Names
+
+`Arp\EventDispatcher\Resolver\EventNameResolver` resolves event names as follows:
+
+- string input is returned unchanged
+- `EventNameAwareInterface` input returns `getEventName()`
+- other objects resolve to `get_class($event)`
+
+The provider uses exact event-name matching. Registering a listener for a parent class or interface does not match child
+event objects unless a custom resolver returns that exact name.
+
+`Arp\EventDispatcher\Event\NamedEvent` is a convenience event for string event names:
+
+```php
+use Arp\EventDispatcher\Event\NamedEvent;
+
+$provider->addListenerForEvent('user.registered', $listener);
+$dispatcher->dispatch(new NamedEvent('user.registered'));
+```
+
+Custom event objects can implement `Arp\EventDispatcher\Resolver\EventNameAwareInterface` when they need to supply their
+own event name.
+
+## Stoppable Events
+
+Events that implement `Psr\EventDispatcher\StoppableEventInterface` can stop propagation.
+
+```php
+use Psr\EventDispatcher\StoppableEventInterface;
+
+final class UserRegistered implements StoppableEventInterface
+{
+    private bool $stopped = false;
+
+    public function stop(): void
+    {
+        $this->stopped = true;
+    }
+
+    public function isPropagationStopped(): bool
+    {
+        return $this->stopped;
+    }
+}
+```
+
+If an event is already stopped before dispatch, no listeners are called. If a listener stops propagation during dispatch,
+later listeners are skipped.
+
+## Lazy Listeners
 
 `Arp\EventDispatcher\Listener\LazyListener` creates a listener at dispatch time through a factory.
 
@@ -120,26 +168,9 @@ $listener = new LazyListener($factory, 'createListener', 'handle');
 
 If an explicit factory method is supplied, it is used before treating an invokable factory object as a generic callable.
 The resolved listener may be callable itself or expose the configured listener method. Invalid factories or listeners
-throw `EventListenerException`.
+throw `Arp\EventDispatcher\Listener\Exception\EventListenerException`.
 
-### EventNameResolver And NamedEvent
-
-`Arp\EventDispatcher\Resolver\EventNameResolver` resolves event names as follows:
-
-- string input is returned unchanged
-- `EventNameAwareInterface` input returns `getEventName()`
-- other objects resolve to `get_class($event)`
-
-`Arp\EventDispatcher\Event\NamedEvent` is a convenience event for string event names:
-
-```php
-use Arp\EventDispatcher\Event\NamedEvent;
-
-$provider->addListenerForEvent('user.registered', $listener);
-$dispatcher->dispatch(new NamedEvent('user.registered'));
-```
-
-### Parameters And ImmutableParameters
+## Event Parameters
 
 `Arp\EventDispatcher\Event\Parameters` is a mutable string-keyed parameter bag. `AbstractEvent` accepts arrays,
 traversables, or a `ParametersInterface` instance.
@@ -154,10 +185,11 @@ final class UserRegistered extends AbstractEvent
 $event = new UserRegistered(new ArrayIterator([
     'email' => 'alex@example.com',
 ]));
+
+$email = $event->getParam('email');
 ```
 
-Parameter keys must be strings. Numeric or non-string keys throw `InvalidArgumentException` with a clear message instead
-of surfacing an accidental PHP type error.
+Parameter keys must be strings. Numeric or non-string keys throw `InvalidArgumentException` with a clear message.
 
 `Arp\EventDispatcher\Event\ImmutableParameters` wraps a `ParametersInterface` and preserves the existing no-op mutation
 behavior for setter and remover methods.
@@ -195,17 +227,4 @@ Coverage is optional and separate from the default local test command:
 bin/composer test-coverage
 ```
 
-## Dependency Policy
-
-Runtime dependencies should stay limited to low-level contracts used directly by the source code. This package should
-not depend on ARP application, module, container implementation, database, queue, web server, or framework bootstrap
-packages.
-
 Development tooling is pinned through `composer.lock` for repeatable QA.
-
-## Backwards-Compatibility Notes
-
-The current modernized baseline is PHP 8.4. Public behavior intentionally preserved includes exact event-name matching,
-listener priority ordering, same-priority insertion order, stoppable event short-circuiting, ignored listener return
-values, unchanged listener exception propagation, provider read mutation, and listener additions during dispatch only
-affecting later dispatches.
