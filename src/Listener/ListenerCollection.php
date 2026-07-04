@@ -50,6 +50,9 @@ class ListenerCollection implements ListenerCollectionInterface
         $this->listeners->insert($listener, [$priority, $this->queueOrder--]);
     }
 
+    /**
+     * @return \Traversable<int, callable>
+     */
     public function getIterator(): \Traversable
     {
         $iterator = clone $this->listeners;

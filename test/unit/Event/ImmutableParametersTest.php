@@ -258,9 +258,7 @@ final class ImmutableParametersTest extends TestCase
 
         $params = new ImmutableParameters(new Parameters($data));
 
-        /** @phpstan-ignore-next-line intentionally testing immutable no-op with invalid keys */
         $params->setParams([0 => 'zero']);
-        /** @phpstan-ignore-next-line intentionally testing immutable no-op with invalid keys */
         $params->offsetSet(0, 'zero');
 
         $this->assertSame($data, $params->getParams());

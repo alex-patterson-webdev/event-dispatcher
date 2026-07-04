@@ -7,7 +7,7 @@ namespace Arp\EventDispatcher\Event;
 final class Parameters implements ParametersInterface
 {
     /**
-     * @param array<string, mixed> $params
+     * @param array<array-key, mixed> $params
      */
     public function __construct(private array $params = [])
     {
@@ -29,6 +29,9 @@ final class Parameters implements ParametersInterface
         return $this->params;
     }
 
+    /**
+     * @param array<array-key, mixed> $params
+     */
     public function setParams(array $params): void
     {
         foreach (array_keys($params) as $name) {
@@ -41,6 +44,9 @@ final class Parameters implements ParametersInterface
         }
     }
 
+    /**
+     * @param list<mixed> $params
+     */
     public function removeParams(array $params = []): void
     {
         if (empty($params)) {
@@ -136,6 +142,8 @@ final class Parameters implements ParametersInterface
 
     /**
      * @throws \InvalidArgumentException
+     *
+     * @phpstan-assert string $name
      */
     private function assertStringKey(mixed $name): void
     {

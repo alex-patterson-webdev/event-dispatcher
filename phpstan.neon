@@ -1,8 +1,11 @@
 parameters:
-  level: 7
-  paths:
-    - src/
-    - test/
-  ignoreErrors:
-    - message: '#If condition is always false.#'
-      path: src/AbstractEventDispatcher.php
+    level: 9
+    paths:
+        - src
+        - test/unit
+    parallel:
+        maximumNumberOfProcesses: 1
+    tmpDir: /tmp/event-dispatcher-phpstan
+    ignoreErrors:
+        - message: '#If condition is always false.#'
+          path: src/AbstractEventDispatcher.php

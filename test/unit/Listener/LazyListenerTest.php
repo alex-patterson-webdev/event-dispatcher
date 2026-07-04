@@ -77,7 +77,7 @@ final class LazyListenerTest extends TestCase
      */
     public function testLazyListenerWillCreateAndDispatchEvent(
         mixed $expected,
-        mixed $factory,
+        callable|object $factory,
         ?string $factoryMethod = null,
         ?string $listenerMethod = null
     ): void {

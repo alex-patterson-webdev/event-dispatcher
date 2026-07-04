@@ -36,7 +36,7 @@ final class ImmutableParameters implements ParametersInterface
     }
 
     /**
-     * @param array<string, mixed> $params
+     * @param array<array-key, mixed> $params
      */
     public function setParams(array $params): void
     {
@@ -49,7 +49,7 @@ final class ImmutableParameters implements ParametersInterface
     }
 
     /**
-     * @param list<string> $params
+     * @param list<mixed> $params
      */
     public function removeParams(array $params = []): void
     {

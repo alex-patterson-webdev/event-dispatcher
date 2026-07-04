@@ -6,7 +6,7 @@ namespace Arp\EventDispatcher\Event;
 
 /**
  * @extends \IteratorAggregate<string, mixed>
- * @extends \ArrayAccess<string, mixed>
+ * @extends \ArrayAccess<array-key, mixed>
  */
 interface ParametersInterface extends \IteratorAggregate, \Countable, \ArrayAccess
 {

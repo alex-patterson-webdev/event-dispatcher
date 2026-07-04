@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Arp\EventDispatcher\Listener;
 
 /**
- * @extends \IteratorAggregate<mixed, mixed>
+ * @extends \IteratorAggregate<int, callable>
  */
 interface ListenerCollectionInterface extends \IteratorAggregate, \Countable
 {

@@ -56,7 +56,6 @@ final class ParametersTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
 
-        /** @phpstan-ignore-next-line intentionally testing invalid parameter keys */
         new Parameters(['foo' => 'bar', 0 => 'zero']);
     }
 
@@ -66,7 +65,6 @@ final class ParametersTest extends TestCase
         $params = new Parameters($existing);
 
         try {
-            /** @phpstan-ignore-next-line intentionally testing invalid parameter keys */
             $params->setParams(['baz' => 'bat', 0 => 'zero']);
         } catch (\InvalidArgumentException $e) {
             $this->assertSame('Parameter keys must be strings; int key provided', $e->getMessage());
@@ -85,7 +83,6 @@ final class ParametersTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
 
-        /** @phpstan-ignore-next-line intentionally testing invalid parameter keys */
         $params->offsetSet(0, 'zero');
     }
 
@@ -96,7 +93,6 @@ final class ParametersTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
 
-        /** @phpstan-ignore-next-line intentionally testing invalid parameter keys */
         $params->removeParams([0]);
     }
 
