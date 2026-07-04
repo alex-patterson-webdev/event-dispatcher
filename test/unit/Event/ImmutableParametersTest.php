@@ -7,12 +7,11 @@ namespace ArpTest\EventDispatcher\Event;
 use Arp\EventDispatcher\Event\ImmutableParameters;
 use Arp\EventDispatcher\Event\Parameters;
 use Arp\EventDispatcher\Event\ParametersInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Event\ImmutableParameters
- */
+#[CoversClass(ImmutableParameters::class)]
 final class ImmutableParametersTest extends TestCase
 {
     private ParametersInterface&MockObject $parameters;

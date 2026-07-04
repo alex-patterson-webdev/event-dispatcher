@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher\Event;
 
+use Arp\EventDispatcher\Event\AbstractEvent;
 use Arp\EventDispatcher\Event\Parameters;
 use ArpTest\EventDispatcher\Fixtures\ParameterizedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Event\AbstractEvent
- * @covers \Arp\EventDispatcher\Event\Parameters
- */
+#[CoversClass(AbstractEvent::class)]
+#[CoversClass(Parameters::class)]
 final class AbstractEventTest extends TestCase
 {
     public function testConstructorPreservesArrayParameters(): void

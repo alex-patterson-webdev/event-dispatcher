@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace ArpTest\EventDispatcher\Listener;
 
 use Arp\EventDispatcher\Listener\PriorityQueue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Listener\PriorityQueue
- */
+#[CoversClass(PriorityQueue::class)]
 final class PriorityQueueTest extends TestCase
 {
     public function testExtendsSplPriorityQueue(): void
@@ -19,9 +19,7 @@ final class PriorityQueueTest extends TestCase
         $this->assertInstanceOf(\SplPriorityQueue::class, $priorityQueue);
     }
 
-    /**
-     * @dataProvider getCompareData
-     */
+    #[DataProvider('getCompareData')]
     public function testCompare(mixed $priority1, mixed $priority2): void
     {
         $priorityQueue = new PriorityQueue();
@@ -35,7 +33,7 @@ final class PriorityQueueTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getCompareData(): array
+    public static function getCompareData(): array
     {
         return [
             [1, 1],

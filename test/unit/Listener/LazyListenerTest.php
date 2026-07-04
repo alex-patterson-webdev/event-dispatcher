@@ -6,12 +6,12 @@ namespace ArpTest\EventDispatcher\Listener;
 
 use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use Arp\EventDispatcher\Listener\LazyListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Listener\LazyListener
- */
+#[CoversClass(LazyListener::class)]
 final class LazyListenerTest extends TestCase
 {
     public function testIsCallable(): void
@@ -72,9 +72,8 @@ final class LazyListenerTest extends TestCase
     /**
      * @throws EventListenerException
      * @throws ExpectationFailedException
-     *
-     * @dataProvider getLazyListenerWillCreateAndDispatchEventData
      */
+    #[DataProvider('getLazyListenerWillCreateAndDispatchEventData')]
     public function testLazyListenerWillCreateAndDispatchEvent(
         mixed $expected,
         callable|object $factory,
@@ -109,7 +108,7 @@ final class LazyListenerTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getLazyListenerWillCreateAndDispatchEventData(): array
+    public static function getLazyListenerWillCreateAndDispatchEventData(): array
     {
         $factory1 = new class () {
             public function create(): callable

@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher\Event;
 
+use Arp\EventDispatcher\Event\AbstractEvent;
 use Arp\EventDispatcher\Event\NamedEvent;
 use Arp\EventDispatcher\Event\ParametersInterface;
 use Arp\EventDispatcher\Resolver\EventNameAwareInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Event\NamedEvent
- * @covers \Arp\EventDispatcher\Event\AbstractEvent
- */
+#[CoversClass(NamedEvent::class)]
+#[CoversClass(AbstractEvent::class)]
 final class NamedEventTest extends TestCase
 {
     /**

@@ -11,6 +11,7 @@ use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
 use Arp\EventDispatcher\Listener\ListenerProvider;
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
 use Arp\EventDispatcher\Resolver\Exception\EventNameResolverException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
@@ -41,9 +42,8 @@ final class ListenerProviderTest extends TestCase
 
     /**
      * @param iterable|callable[] $listeners The collection of event listeners to test.
-     *
-     * @dataProvider getAddListenersForEventAndGetListenerForEventData
      */
+    #[DataProvider('getAddListenersForEventAndGetListenerForEventData')]
     public function testAddListenersForEventAndGetListenerForEvent(iterable $listeners): void
     {
         $provider = new ListenerProvider($this->eventNameResolver);
@@ -78,7 +78,7 @@ final class ListenerProviderTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getAddListenersForEventAndGetListenerForEventData(): array
+    public static function getAddListenersForEventAndGetListenerForEventData(): array
     {
         return [
 
@@ -164,9 +164,7 @@ final class ListenerProviderTest extends TestCase
         $provider->addListenersForEvent($event, [new \stdClass()]);
     }
 
-    /**
-     * @dataProvider getAddListenerForEventData
-     */
+    #[DataProvider('getAddListenerForEventData')]
     public function testAddListenerForEvent(callable $listener, int $priority = 1): void
     {
         /** @var ListenerProvider&MockObject $provider */
@@ -200,7 +198,7 @@ final class ListenerProviderTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getAddListenerForEventData(): array
+    public static function getAddListenerForEventData(): array
     {
         return [
             [

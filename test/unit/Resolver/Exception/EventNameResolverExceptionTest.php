@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace ArpTest\EventDispatcher\Resolver\Exception;
 
 use Arp\EventDispatcher\Resolver\Exception\EventNameResolverException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Resolver\Exception\EventNameResolverException
- */
+#[CoversClass(EventNameResolverException::class)]
 final class EventNameResolverExceptionTest extends TestCase
 {
     public function testImplementsException(): void

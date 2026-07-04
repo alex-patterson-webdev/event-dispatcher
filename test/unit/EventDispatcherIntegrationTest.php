@@ -4,24 +4,27 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
+use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\Event\NamedEvent;
 use Arp\EventDispatcher\EventDispatcher;
+use Arp\EventDispatcher\Listener\ListenerCollection;
 use Arp\EventDispatcher\Listener\ListenerProvider;
+use Arp\EventDispatcher\Listener\PriorityQueue;
+use Arp\EventDispatcher\Resolver\EventNameResolver;
 use ArpTest\EventDispatcher\Fixtures\ChildEvent;
 use ArpTest\EventDispatcher\Fixtures\EventLog;
 use ArpTest\EventDispatcher\Fixtures\ParentEvent;
 use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\AbstractEventDispatcher
- * @covers \Arp\EventDispatcher\Event\NamedEvent
- * @covers \Arp\EventDispatcher\EventDispatcher
- * @covers \Arp\EventDispatcher\Listener\ListenerCollection
- * @covers \Arp\EventDispatcher\Listener\ListenerProvider
- * @covers \Arp\EventDispatcher\Listener\PriorityQueue
- * @covers \Arp\EventDispatcher\Resolver\EventNameResolver
- */
+#[CoversClass(AbstractEventDispatcher::class)]
+#[CoversClass(NamedEvent::class)]
+#[CoversClass(EventDispatcher::class)]
+#[CoversClass(ListenerCollection::class)]
+#[CoversClass(ListenerProvider::class)]
+#[CoversClass(PriorityQueue::class)]
+#[CoversClass(EventNameResolver::class)]
 final class EventDispatcherIntegrationTest extends TestCase
 {
     public function testDispatchInvokesListenersWithSameEventInPriorityOrderAndIgnoresReturnValues(): void

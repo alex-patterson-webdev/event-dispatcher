@@ -7,11 +7,11 @@ namespace ArpTest\EventDispatcher\Resolver;
 use Arp\EventDispatcher\Resolver\EventNameAwareInterface;
 use Arp\EventDispatcher\Resolver\EventNameResolver;
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Resolver\EventNameResolver
- */
+#[CoversClass(EventNameResolver::class)]
 final class EventNameResolverTest extends TestCase
 {
     public function testImplementsEventNameResolverInterface(): void
@@ -19,9 +19,7 @@ final class EventNameResolverTest extends TestCase
         $this->assertInstanceOf(EventNameResolverInterface::class, new EventNameResolver());
     }
 
-    /**
-     * @dataProvider getResolveEventNameWillResolveStringEventNameData
-     */
+    #[DataProvider('getResolveEventNameWillResolveStringEventNameData')]
     public function testResolveEventNameWillResolveStringEventName(string $eventName): void
     {
         $resolver = new EventNameResolver();
@@ -32,7 +30,7 @@ final class EventNameResolverTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getResolveEventNameWillResolveStringEventNameData(): array
+    public static function getResolveEventNameWillResolveStringEventNameData(): array
     {
         return [
             ['FooEvent'],

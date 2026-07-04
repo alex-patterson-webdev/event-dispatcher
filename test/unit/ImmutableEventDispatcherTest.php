@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
+use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\ImmutableEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
-/**
- * @covers \Arp\EventDispatcher\ImmutableEventDispatcher
- * @covers \Arp\EventDispatcher\AbstractEventDispatcher
- */
+#[CoversClass(ImmutableEventDispatcher::class)]
+#[CoversClass(AbstractEventDispatcher::class)]
 final class ImmutableEventDispatcherTest extends TestCase
 {
     private ListenerProviderInterface&MockObject $listenerProvider;

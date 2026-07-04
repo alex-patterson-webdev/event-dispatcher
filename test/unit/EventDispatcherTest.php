@@ -4,19 +4,21 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
+use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\EventDispatcher;
 use Arp\EventDispatcher\Listener\AddableListenerProviderInterface;
 use Arp\EventDispatcher\Listener\AddListenerAwareInterface;
 use Arp\EventDispatcher\Listener\Exception\EventListenerException;
+use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
-/**
- * @covers \Arp\EventDispatcher\EventDispatcher
- * @covers \Arp\EventDispatcher\AbstractEventDispatcher
- */
+#[CoversClass(EventDispatcher::class)]
+#[CoversClass(AbstractEventDispatcher::class)]
 final class EventDispatcherTest extends TestCase
 {
     private AddableListenerProviderInterface&MockObject $listenerProvider;
@@ -53,9 +55,7 @@ final class EventDispatcherTest extends TestCase
         $this->assertSame($event, $eventDispatcher->dispatch($event));
     }
 
-    /**
-     * @dataProvider getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData
-     */
+    #[DataProvider('getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData')]
     public function testDispatchWillNotPropagationEventIfItIsStoppedWithinAListener(
         int $listenerCount,
         int $stopIndex
@@ -99,7 +99,7 @@ final class EventDispatcherTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData(): array
+    public static function getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData(): array
     {
         return [
             [1, 0],
@@ -110,9 +110,7 @@ final class EventDispatcherTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider getDispatchWillInvokeEventListenersForProvidedEventData
-     */
+    #[DataProvider('getDispatchWillInvokeEventListenersForProvidedEventData')]
     public function testDispatchWillInvokeEventListenersForProvidedEvent(
         object $event,
         int $numberOfListeners = 0
@@ -138,7 +136,7 @@ final class EventDispatcherTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getDispatchWillInvokeEventListenersForProvidedEventData(): array
+    public static function getDispatchWillInvokeEventListenersForProvidedEventData(): array
     {
         return [
             [
@@ -146,10 +144,7 @@ final class EventDispatcherTest extends TestCase
                 7,
             ],
             [
-                $this->getMockForAbstractClass(StoppableEventInterface::class)
-                    ->expects($this->exactly(5))
-                    ->method('isPropagationStopped')
-                    ->willReturn(false),
+                new StoppableEvent(),
                 5,
             ],
         ];

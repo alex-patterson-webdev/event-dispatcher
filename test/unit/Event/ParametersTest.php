@@ -6,11 +6,11 @@ namespace ArpTest\EventDispatcher\Event;
 
 use Arp\EventDispatcher\Event\Parameters;
 use Arp\EventDispatcher\Event\ParametersInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \Arp\EventDispatcher\Event\Parameters
- */
+#[CoversClass(Parameters::class)]
 final class ParametersTest extends TestCase
 {
     /**
@@ -37,9 +37,8 @@ final class ParametersTest extends TestCase
      * Assert that parameters can be set and fetched vis getParams() and setParams()
      *
      * @param array<mixed> $data The test case data
-     *
-     * @dataProvider getGetSetParametersData
      */
+    #[DataProvider('getGetSetParametersData')]
     public function testGetSetParameters(array $data): void
     {
         $params = new Parameters();
@@ -99,7 +98,7 @@ final class ParametersTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getGetSetParametersData(): array
+    public static function getGetSetParametersData(): array
     {
         return [
             // Simple
@@ -197,9 +196,8 @@ final class ParametersTest extends TestCase
      * Assert that the count method returns the correct count of the number of params within the collection.
      *
      * @param array<mixed> $data The data test set
-     *
-     * @dataProvider getCountData
      */
+    #[DataProvider('getCountData')]
     public function testCount(array $data): void
     {
         $params = new Parameters($data);
@@ -210,7 +208,7 @@ final class ParametersTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getCountData(): array
+    public static function getCountData(): array
     {
         return [
             [
@@ -234,9 +232,8 @@ final class ParametersTest extends TestCase
      * Assert that getValues() will return a numerically indexed array of the parameter values.
      *
      * @param array<mixed> $params The parameters that should be set.
-     *
-     * @dataProvider getGetValuesWillReturnTheParametersValuesData
      */
+    #[DataProvider('getGetValuesWillReturnTheParametersValuesData')]
     public function testGetValuesWillReturnTheParametersValues(array $params): void
     {
         $parameters = new Parameters($params);
@@ -247,7 +244,7 @@ final class ParametersTest extends TestCase
     /**
      * @return array<mixed>
      */
-    public function getGetValuesWillReturnTheParametersValuesData(): array
+    public static function getGetValuesWillReturnTheParametersValuesData(): array
     {
         return [
             [
