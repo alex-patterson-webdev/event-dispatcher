@@ -1,0 +1,63 @@
+{
+    "schema_version": 1,
+    "package": "alex-patterson-webdev/development-standards",
+    "release": "0.7.0",
+    "source": {
+        "type": "composer",
+        "package": "alex-patterson-webdev/development-standards",
+        "reference": {
+            "type": "tag",
+            "value": "0.7.0"
+        },
+        "authority": {
+            "release": "standards/release.json",
+            "registry": "standards/registry.json",
+            "composition": "standards/composition.json"
+        }
+    },
+    "base": "base",
+    "profile": "component-library",
+    "compatibility_profile": "php84-modern",
+    "roots": {
+        "source": [
+            "src"
+        ],
+        "configuration": [],
+        "tests": [
+            "test/unit"
+        ]
+    },
+    "roles": [],
+    "capabilities": [],
+    "exceptions": [],
+    "projections": {
+        "agents": {
+            "path": "AGENTS.md",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "formatter": {
+            "path": ".arp/generated/php-cs-fixer.php",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "static_analysis": {
+            "path": ".arp/generated/phpstan.neon",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "testing": {
+            "path": ".arp/generated/phpunit.xml.dist",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "qa": {
+            "path": ".arp/generated/qa.json",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "php_ci_bootstrap": {
+            "path": ".arp/generated/php-ci-bootstrap.sh",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "gitlab": {
+            "path": ".gitlab/standards.yml",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+    }
+}
