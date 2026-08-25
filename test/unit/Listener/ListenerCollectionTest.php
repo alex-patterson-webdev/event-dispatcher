@@ -109,7 +109,7 @@ final class ListenerCollectionTest extends MockeryTestCase
         $this->assertSame(count($listeners), $collection->count());
     }
 
-    public function testListenerPriorities(): void
+    public function testIterationOrdersListenersByDescendingPriority(): void
     {
         $listeners = [
             static function () {

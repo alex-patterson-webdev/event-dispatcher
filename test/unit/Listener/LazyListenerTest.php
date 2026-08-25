@@ -14,7 +14,7 @@ use Mockery\Adapter\Phpunit\MockeryTestCase;
 #[CoversClass(LazyListener::class)]
 final class LazyListenerTest extends MockeryTestCase
 {
-    public function testIsCallable(): void
+    public function testInvokeMethodMakesListenerCallable(): void
     {
         $listener = new LazyListener(
             static function () {
@@ -74,7 +74,7 @@ final class LazyListenerTest extends MockeryTestCase
      * @throws ExpectationFailedException
      */
     #[DataProvider('getLazyListenerWillCreateAndDispatchEventData')]
-    public function testLazyListenerWillCreateAndDispatchEvent(
+    public function testInvokeCreatesListenerAndReturnsDispatchResult(
         mixed $expected,
         callable|object $factory,
         ?string $factoryMethod = null,

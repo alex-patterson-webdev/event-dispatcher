@@ -46,7 +46,7 @@ final class ListenerProviderTest extends MockeryTestCase
      * @param iterable|callable[] $listeners The collection of event listeners to test.
      */
     #[DataProvider('getAddListenersForEventAndGetListenerForEventData')]
-    public function testAddListenersForEventAndGetListenerForEvent(iterable $listeners): void
+    public function testGetListenersForEventReturnsAddedListeners(iterable $listeners): void
     {
         $provider = new ListenerProvider($this->eventNameResolver);
 
@@ -166,7 +166,7 @@ final class ListenerProviderTest extends MockeryTestCase
     }
 
     #[DataProvider('getAddListenerForEventData')]
-    public function testAddListenerForEvent(callable $listener, int $priority = 1): void
+    public function testAddListenerForEventOrdersListenerByPriority(callable $listener, int $priority = 1): void
     {
         $provider = new ListenerProvider($this->eventNameResolver);
         $event = new \stdClass();

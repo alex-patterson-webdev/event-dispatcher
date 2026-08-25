@@ -20,7 +20,7 @@ final class PriorityQueueTest extends MockeryTestCase
     }
 
     #[DataProvider('getCompareData')]
-    public function testCompare(mixed $priority1, mixed $priority2): void
+    public function testCompareReturnsPriorityOrdering(mixed $priority1, mixed $priority2): void
     {
         $priorityQueue = new PriorityQueue();
 

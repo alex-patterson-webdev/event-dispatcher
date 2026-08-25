@@ -35,30 +35,29 @@ final class ImmutableParametersTest extends MockeryTestCase
         $this->assertInstanceOf(\ArrayAccess::class, $params);
     }
 
-    public function testGetParameters(): void
+    public function testGetParamsReturnsWrappedParameters(): void
     {
         $data = [
             'hello' => 123,
         ];
 
         $this->parameters->shouldReceive('getParams')
-            ->twice()
-            ->andReturn([], $data);
-
-        $this->parameters->shouldNotReceive('setParams');
+            ->once()
+            ->andReturn($data);
 
         $params = new ImmutableParameters($this->parameters);
 
-        $this->assertEmpty($params->getParams());
+        $this->assertSame($data, $params->getParams());
+    }
 
-        // Ignore updates to set params with new data
-        $params->setParams(
-            [
-                'foo' => 'bar',
-            ],
-        );
+    public function testSetParamsPerformsNoModifications(): void
+    {
+        $data = ['hello' => 123];
+        $params = new ImmutableParameters(new Parameters($data));
 
-        $this->assertEquals($data, $params->getParams());
+        $params->setParams(['foo' => 'bar']);
+
+        $this->assertSame($data, $params->getParams());
     }
 
     public function testCountWillReturnParameterCount(): void
@@ -72,12 +71,15 @@ final class ImmutableParametersTest extends MockeryTestCase
         $this->assertSame(5, $parameters->count());
     }
 
-    public function testIsEmptyWillProxyToInternalParametersCollection(): void
+    public function testIsEmptyReturnsTrueForEmptyCollection(): void
     {
         $immutableParameters = new ImmutableParameters(new Parameters([]));
 
         $this->assertTrue($immutableParameters->isEmpty());
+    }
 
+    public function testIsEmptyReturnsFalseForPopulatedCollection(): void
+    {
         $immutableParameters = new ImmutableParameters(
             new Parameters(
                 [
@@ -100,9 +102,13 @@ final class ImmutableParametersTest extends MockeryTestCase
             ),
         );
 
-        $this->assertTrue($immutableParameters->hasParam('foo'));
-        $this->assertTrue($immutableParameters->hasParam('bar'));
-        $this->assertFalse($immutableParameters->hasParam('baz'));
+        $actual = [
+            $immutableParameters->hasParam('foo'),
+            $immutableParameters->hasParam('bar'),
+            $immutableParameters->hasParam('baz'),
+        ];
+
+        $this->assertSame([true, true, false], $actual);
     }
 
     public function testGetParamWillProxyToInternalParametersCollection(): void
@@ -116,12 +122,15 @@ final class ImmutableParametersTest extends MockeryTestCase
             ),
         );
 
-        $this->assertSame(456, $immutableParameters->getParam('foo'));
-        $this->assertSame('Hello World!', $immutableParameters->getParam('bar'));
+        $actual = [
+            $immutableParameters->getParam('foo'),
+            $immutableParameters->getParam('bar'),
+            $immutableParameters->getParam('baz'),
+            $immutableParameters->getParam('baz', false),
+            $immutableParameters->getParam('test', 123),
+        ];
 
-        $this->assertNull($immutableParameters->getParam('baz'));
-        $this->assertFalse($immutableParameters->getParam('baz', false));
-        $this->assertSame(123, $immutableParameters->getParam('test', 123));
+        $this->assertSame([456, 'Hello World!', null, false, 123], $actual);
     }
 
     public function testRemoveParamWillReturnFalse(): void
@@ -189,9 +198,13 @@ final class ImmutableParametersTest extends MockeryTestCase
 
         $immutableParameters = new ImmutableParameters(new Parameters($params));
 
-        $this->assertTrue(isset($immutableParameters['foo']));
-        $this->assertTrue(isset($immutableParameters['bar']));
-        $this->assertFalse(isset($immutableParameters['test']));
+        $actual = [
+            isset($immutableParameters['foo']),
+            isset($immutableParameters['bar']),
+            isset($immutableParameters['test']),
+        ];
+
+        $this->assertSame([true, true, false], $actual);
     }
 
     public function testOffsetGetWillProxyToInternalParametersCollection(): void
@@ -204,10 +217,14 @@ final class ImmutableParametersTest extends MockeryTestCase
 
         $immutableParameters = new ImmutableParameters(new Parameters($params));
 
-        $this->assertSame($params['foo'], $immutableParameters['foo']);
-        $this->assertSame($params['bar'], $immutableParameters['bar']);
-        $this->assertSame($params['baz'], $immutableParameters['baz']);
-        $this->assertNull($immutableParameters['test']);
+        $actual = [
+            $immutableParameters['foo'],
+            $immutableParameters['bar'],
+            $immutableParameters['baz'],
+            $immutableParameters['test'],
+        ];
+
+        $this->assertSame(['testing', 999, 3.14, null], $actual);
     }
 
     public function testSetParamPerformsNoModifications(): void
@@ -219,14 +236,11 @@ final class ImmutableParametersTest extends MockeryTestCase
 
         $params = new ImmutableParameters(new Parameters($data));
 
-        $this->assertSame($data, $params->getParams());
-
         $params->setParam('foo', true);
         $params->setParam('baz', 'Testing setter');
+        $actual = [$params->getParam('foo'), $params->hasParam('baz'), $params->getParams()];
 
-        $this->assertSame(123, $params->getParam('foo'));
-        $this->assertFalse($params->hasParam('baz'));
-        $this->assertSame($data, $params->getParams());
+        $this->assertSame([123, false, $data], $actual);
     }
 
     public function testOffsetSetParamPerformsNoModifications(): void
@@ -238,14 +252,11 @@ final class ImmutableParametersTest extends MockeryTestCase
 
         $params = new ImmutableParameters(new Parameters($data));
 
-        $this->assertSame($data, $params->getParams());
-
         $params->offsetSet('foo', true);
         $params->offsetSet('baz', 'Testing setter');
+        $actual = [$params->getParam('foo'), $params->hasParam('baz'), $params->getParams()];
 
-        $this->assertSame(456, $params->getParam('foo'));
-        $this->assertFalse($params->hasParam('baz'));
-        $this->assertSame($data, $params->getParams());
+        $this->assertSame([456, false, $data], $actual);
     }
 
     public function testInvalidSetOperationsPerformNoModifications(): void
@@ -276,8 +287,9 @@ final class ImmutableParametersTest extends MockeryTestCase
         $params->removeParams(['foo', 'baz']);
         $params->removeParams(['baz']);
 
-        $this->assertTrue($params->hasParam('foo'));
-        $this->assertSame($data, $params->getParams());
+        $actual = [$params->hasParam('foo'), $params->getParams()];
+
+        $this->assertSame([true, $data], $actual);
     }
 
     public function testOffsetUnsetWillPerformsNoModifications(): void
@@ -293,8 +305,8 @@ final class ImmutableParametersTest extends MockeryTestCase
         $params->offsetUnset('foo');
         $params->offsetUnset('baz');
 
-        $this->assertTrue($params->hasParam('foo'));
-        $this->assertTrue($params->hasParam('baz'));
-        $this->assertSame($data, $params->getParams());
+        $actual = [$params->hasParam('foo'), $params->hasParam('baz'), $params->getParams()];
+
+        $this->assertSame([true, true, $data], $actual);
     }
 }

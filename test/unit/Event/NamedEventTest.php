@@ -37,13 +37,18 @@ final class NamedEventTest extends MockeryTestCase
     /**
      * Assert that a empty parameters collection is set by default
      */
-    public function testSetAndGetParameters(): void
+    public function testConstructorPreservesParameters(): void
     {
         $params = ['foo' => 'bar'];
 
         $namedEvent = new NamedEvent('foo', $params);
 
         $this->assertSame($params, $namedEvent->getParameters()->getParams());
+    }
+
+    public function testSetParametersReplacesParameterCollection(): void
+    {
+        $namedEvent = new NamedEvent('foo');
 
         /** @var ParametersInterface<mixed>&MockInterface $parameters */
         $parameters = \Mockery::mock(ParametersInterface::class);
@@ -56,17 +61,23 @@ final class NamedEventTest extends MockeryTestCase
     /**
      * Assert that parameters can be added and fetched from the event instance
      */
-    public function testGetAndSetParam(): void
+    public function testGetParamReturnsDefaultForMissingParameter(): void
     {
         $event = new NamedEvent('foo');
 
-        $this->assertNull($event->getParam('foo'));
-        $this->assertFalse($event->getParam('foo', false));
+        $actual = [$event->getParam('foo'), $event->getParam('foo', false)];
+
+        $this->assertSame([null, false], $actual);
+    }
+
+    public function testSetParamMakesValueAvailable(): void
+    {
+        $event = new NamedEvent('foo');
 
         $event->setParam('test', 123);
         $event->setParam('hello', true);
+        $actual = [$event->getParam('test'), $event->getParam('hello')];
 
-        $this->assertSame(123, $event->getParam('test'));
-        $this->assertTrue($event->getParam('hello'));
+        $this->assertSame([123, true], $actual);
     }
 }
