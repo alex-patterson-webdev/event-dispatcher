@@ -8,7 +8,7 @@ use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 
 class LazyListener
 {
-    private object $factory;
+    private readonly object $factory;
 
     private string $factoryMethodName = '__invoke';
 
@@ -50,8 +50,8 @@ class LazyListener
                 sprintf(
                     'The method \'%s\' is not callable for lazy load factory \'%s\'',
                     $this->factoryMethodName,
-                    $this->getCallableTargetType($factory)
-                )
+                    $this->getCallableTargetType($factory),
+                ),
             );
         }
 
@@ -61,8 +61,8 @@ class LazyListener
                 sprintf(
                     'The method \'%s\' is not callable for lazy load event listener \'%s\'',
                     $this->listenerMethodName,
-                    $this->getCallableTargetType($listener)
-                )
+                    $this->getCallableTargetType($listener),
+                ),
             );
         }
 

@@ -9,16 +9,16 @@ use Arp\EventDispatcher\Listener\LazyListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\ExpectationFailedException;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(LazyListener::class)]
-final class LazyListenerTest extends TestCase
+final class LazyListenerTest extends MockeryTestCase
 {
-    public function testIsCallable(): void
+    public function testInvokeMethodMakesListenerCallable(): void
     {
         $listener = new LazyListener(
             static function () {
-            }
+            },
         );
 
         $this->assertInstanceOf(LazyListener::class, $listener);
@@ -39,8 +39,8 @@ final class LazyListenerTest extends TestCase
             sprintf(
                 'The method \'%s\' is not callable for lazy load factory \'%s\'',
                 '__invoke',
-                \stdClass::class
-            )
+                \stdClass::class,
+            ),
         );
 
         $lazyListener($event);
@@ -62,8 +62,8 @@ final class LazyListenerTest extends TestCase
             sprintf(
                 'The method \'%s\' is not callable for lazy load event listener \'%s\'',
                 '__invoke',
-                \stdClass::class
-            )
+                \stdClass::class,
+            ),
         );
 
         $lazyListener($event);
@@ -74,11 +74,11 @@ final class LazyListenerTest extends TestCase
      * @throws ExpectationFailedException
      */
     #[DataProvider('getLazyListenerWillCreateAndDispatchEventData')]
-    public function testLazyListenerWillCreateAndDispatchEvent(
+    public function testInvokeCreatesListenerAndReturnsDispatchResult(
         mixed $expected,
         callable|object $factory,
         ?string $factoryMethod = null,
-        ?string $listenerMethod = null
+        ?string $listenerMethod = null,
     ): void {
         $event = new \stdClass();
         $lazyListener = new LazyListener($factory, $factoryMethod, $listenerMethod);
@@ -125,7 +125,7 @@ final class LazyListenerTest extends TestCase
         };
 
         $factory2 = new class ($listener1) {
-            private object $listener;
+            private readonly object $listener;
 
             public function __construct(object $listener)
             {
@@ -147,7 +147,7 @@ final class LazyListenerTest extends TestCase
             [
                 'hello123',
                 $factory1,
-                'create'
+                'create',
             ],
 
             [
@@ -155,7 +155,7 @@ final class LazyListenerTest extends TestCase
                 $factory2,
                 'create',
                 'doSomething',
-            ]
+            ],
         ];
     }
 }

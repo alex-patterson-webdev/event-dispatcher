@@ -70,9 +70,12 @@ class ListenerProvider implements AddableListenerProviderInterface
             $eventName = $this->eventNameResolver->resolveEventName($event);
         } catch (EventNameResolverException $e) {
             throw new EventListenerException(
-                sprintf('Failed to resolve the event name : %s', $e->getMessage()),
+                sprintf(
+                    'Failed to resolve the event name : %s',
+                    $e->getMessage(),
+                ),
                 $e->getCode(),
-                $e
+                $e,
             );
         }
 

@@ -4,40 +4,37 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
-use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\ImmutableEventDispatcher;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 #[CoversClass(ImmutableEventDispatcher::class)]
-#[CoversClass(AbstractEventDispatcher::class)]
-final class ImmutableEventDispatcherTest extends TestCase
+final class ImmutableEventDispatcherTest extends MockeryTestCase
 {
-    private ListenerProviderInterface&MockObject $listenerProvider;
+    private ListenerProviderInterface&MockInterface $listenerProvider;
+
+    private ImmutableEventDispatcher $eventDispatcher;
 
     public function setUp(): void
     {
-        $this->listenerProvider = $this->getMockForAbstractClass(ListenerProviderInterface::class);
+        $this->listenerProvider = \Mockery::mock(ListenerProviderInterface::class);
+        $this->eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
     }
 
     public function testImplementsEventDispatcherInterface(): void
     {
-        $eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
-
-        $this->assertInstanceOf(EventDispatcherInterface::class, $eventDispatcher);
+        $this->assertInstanceOf(EventDispatcherInterface::class, $this->eventDispatcher);
     }
 
-    public function testDispatchOfInternalEventDispatcher(): void
+    public function testDispatchRequestsListenersFromProvider(): void
     {
-        $eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
+        $this->listenerProvider->shouldReceive('getListenersForEvent')
+            ->once()
+            ->andReturn([]);
 
-        $this->listenerProvider->expects($this->once())
-            ->method('getListenersForEvent')
-            ->willReturn([]);
-
-        $eventDispatcher->dispatch(new \stdClass());
+        $this->eventDispatcher->dispatch(new \stdClass());
     }
 }

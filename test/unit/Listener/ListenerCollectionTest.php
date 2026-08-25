@@ -7,9 +7,11 @@ namespace ArpTest\EventDispatcher\Listener;
 use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use Arp\EventDispatcher\Listener\ListenerCollection;
 use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-final class ListenerCollectionTest extends TestCase
+#[CoversClass(ListenerCollection::class)]
+final class ListenerCollectionTest extends MockeryTestCase
 {
     public function testImplementsListenerCollectionInterface(): void
     {
@@ -107,7 +109,7 @@ final class ListenerCollectionTest extends TestCase
         $this->assertSame(count($listeners), $collection->count());
     }
 
-    public function testListenerPriorities(): void
+    public function testIterationOrdersListenersByDescendingPriority(): void
     {
         $listeners = [
             static function () {

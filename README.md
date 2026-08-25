@@ -107,6 +107,15 @@ Ordering rules:
 Because dispatch iterates over a cloned queue, listeners added during a dispatch do not affect the active dispatch. They
 can affect later dispatches through the same provider.
 
+### Extension Contracts
+
+`AggregateListenerInterface` is public extension API for listener aggregates that register their listeners through an
+`AddListenerAwareInterface` boundary. `NamedEvent::$eventName` and `ListenerProvider::$eventNameResolver` remain
+protected mutable extension points for compatible subclasses.
+
+`PriorityQueue` is deliberately final: its comparison implementation protects higher-priority-first ordering and
+same-priority insertion order.
+
 ## Event Names
 
 `Arp\EventDispatcher\Resolver\EventNameResolver` resolves event names as follows:
@@ -202,6 +211,7 @@ Use the Docker-backed PHP 8.4 wrappers for repeatable local validation:
 bin/php -v
 bin/composer install
 bin/composer validate --strict
+bin/composer standards-check
 bin/composer test
 bin/composer analyse
 bin/composer cs-check
@@ -227,5 +237,14 @@ Coverage is optional and separate from the default local test command:
 bin/composer test-coverage
 ```
 
-Development tooling is declared in `composer.json` and installed locally with Composer. `composer.lock` is intentionally
-not committed for this library, so GitLab CI validates the current dependency set with `composer update`.
+Development tooling is declared in `composer.json`, installed locally with Composer, and governed by
+`alex-patterson-webdev/development-standards`. The committed `composer.lock` makes development and CI validation
+reproducible; it does not constrain dependency resolution when this library is installed by a consumer.
+
+Review and apply standards projection updates explicitly:
+
+```bash
+bin/composer standards-preview
+bin/composer standards-update
+bin/composer standards-check
+```

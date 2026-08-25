@@ -101,6 +101,7 @@ final class Parameters implements ParametersInterface
         if ($this->hasParam($name)) {
             return $this->params[$name];
         }
+
         return $default;
     }
 
@@ -129,6 +130,7 @@ final class Parameters implements ParametersInterface
             unset($this->params[$name]);
             return true;
         }
+
         return false;
     }
 
@@ -151,9 +153,11 @@ final class Parameters implements ParametersInterface
             return;
         }
 
-        throw new \InvalidArgumentException(sprintf(
-            'Parameter keys must be strings; %s key provided',
-            get_debug_type($name)
-        ));
+        throw new \InvalidArgumentException(
+            sprintf(
+                'Parameter keys must be strings; %s key provided',
+                get_debug_type($name),
+            ),
+        );
     }
 }

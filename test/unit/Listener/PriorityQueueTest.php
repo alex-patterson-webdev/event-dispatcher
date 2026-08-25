@@ -7,10 +7,10 @@ namespace ArpTest\EventDispatcher\Listener;
 use Arp\EventDispatcher\Listener\PriorityQueue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(PriorityQueue::class)]
-final class PriorityQueueTest extends TestCase
+final class PriorityQueueTest extends MockeryTestCase
 {
     public function testExtendsSplPriorityQueue(): void
     {
@@ -20,13 +20,13 @@ final class PriorityQueueTest extends TestCase
     }
 
     #[DataProvider('getCompareData')]
-    public function testCompare(mixed $priority1, mixed $priority2): void
+    public function testCompareReturnsPriorityOrdering(mixed $priority1, mixed $priority2): void
     {
         $priorityQueue = new PriorityQueue();
 
         $this->assertSame(
             ($priority1 <=> $priority2),
-            $priorityQueue->compare($priority1, $priority2)
+            $priorityQueue->compare($priority1, $priority2),
         );
     }
 

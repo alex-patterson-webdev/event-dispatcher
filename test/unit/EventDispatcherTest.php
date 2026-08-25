@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
-use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\EventDispatcher;
 use Arp\EventDispatcher\Listener\AddableListenerProviderInterface;
 use Arp\EventDispatcher\Listener\AddListenerAwareInterface;
@@ -12,66 +11,63 @@ use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use Mockery\MockInterface;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 #[CoversClass(EventDispatcher::class)]
-#[CoversClass(AbstractEventDispatcher::class)]
-final class EventDispatcherTest extends TestCase
+final class EventDispatcherTest extends MockeryTestCase
 {
-    private AddableListenerProviderInterface&MockObject $listenerProvider;
+    private AddableListenerProviderInterface&MockInterface $listenerProvider;
+
+    private EventDispatcher $eventDispatcher;
 
     public function setUp(): void
     {
-        $this->listenerProvider = $this->getMockForAbstractClass(AddableListenerProviderInterface::class);
+        $this->listenerProvider = \Mockery::mock(AddableListenerProviderInterface::class);
+        $this->eventDispatcher = new EventDispatcher($this->listenerProvider);
     }
 
     public function testImplementsEventDispatcherInterface(): void
     {
-        $this->assertInstanceOf(EventDispatcherInterface::class, new EventDispatcher($this->listenerProvider));
+        $this->assertInstanceOf(EventDispatcherInterface::class, $this->eventDispatcher);
     }
 
     public function testImplementsAddListenerAwareInterface(): void
     {
-        $this->assertInstanceOf(AddListenerAwareInterface::class, new EventDispatcher($this->listenerProvider));
+        $this->assertInstanceOf(AddListenerAwareInterface::class, $this->eventDispatcher);
     }
 
     public function testDispatchWillPreventEventPropagationIfProvidedEventHasPropagationStopped(): void
     {
-        $eventDispatcher = new EventDispatcher($this->listenerProvider);
+        /** @var StoppableEventInterface&MockInterface $event */
+        $event = \Mockery::mock(StoppableEventInterface::class);
 
-        /** @var StoppableEventInterface&MockObject $event */
-        $event = $this->getMockForAbstractClass(StoppableEventInterface::class);
+        $event->shouldReceive('isPropagationStopped')
+            ->once()
+            ->andReturn(true);
 
-        $event->expects($this->once())
-            ->method('isPropagationStopped')
-            ->willReturn(true);
+        $this->listenerProvider->shouldNotReceive('getListenersForEvent');
 
-        $this->listenerProvider->expects($this->never())
-            ->method('getListenersForEvent');
-
-        $this->assertSame($event, $eventDispatcher->dispatch($event));
+        $this->assertSame($event, $this->eventDispatcher->dispatch($event));
     }
 
     #[DataProvider('getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData')]
-    public function testDispatchWillNotPropagationEventIfItIsStoppedWithinAListener(
+    public function testDispatchStopsInvokingListenersWhenEventStopsPropagation(
         int $listenerCount,
-        int $stopIndex
+        int $stopIndex,
     ): void {
         if ($stopIndex >= $listenerCount) {
             $this->fail(sprintf(
                 'The stop index \'%d\' must be less than the number of event listeners \'%d\'.',
                 $listenerCount,
-                $stopIndex
+                $stopIndex,
             ));
         }
 
-        $eventDispatcher = new EventDispatcher($this->listenerProvider);
-
-        /** @var StoppableEventInterface&MockObject $event */
-        $event = $this->getMockForAbstractClass(StoppableEventInterface::class);
+        /** @var StoppableEventInterface&MockInterface $event */
+        $event = \Mockery::mock(StoppableEventInterface::class);
 
         $eventListeners = [];
         $isStopped = [];
@@ -85,15 +81,15 @@ final class EventDispatcherTest extends TestCase
             }
         }
 
-        $this->listenerProvider->expects($this->once())
-            ->method('getListenersForEvent')
-            ->willReturn($eventListeners);
+        $this->listenerProvider->shouldReceive('getListenersForEvent')
+            ->once()
+            ->andReturn($eventListeners);
 
-        $event->expects($this->exactly(1 + count($isStopped)))
-            ->method('isPropagationStopped')
-            ->willReturn(false, ...$isStopped);
+        $event->shouldReceive('isPropagationStopped')
+            ->times(1 + count($isStopped))
+            ->andReturn(false, ...$isStopped);
 
-        $this->assertSame($event, $eventDispatcher->dispatch($event));
+        $this->assertSame($event, $this->eventDispatcher->dispatch($event));
     }
 
     /**
@@ -111,12 +107,10 @@ final class EventDispatcherTest extends TestCase
     }
 
     #[DataProvider('getDispatchWillInvokeEventListenersForProvidedEventData')]
-    public function testDispatchWillInvokeEventListenersForProvidedEvent(
+    public function testDispatchInvokesProvidedEventListeners(
         object $event,
-        int $numberOfListeners = 0
+        int $numberOfListeners = 0,
     ): void {
-        $eventDispatcher = new EventDispatcher($this->listenerProvider);
-
         $listeners = [];
 
         for ($x = 0; $x < $numberOfListeners; $x++) {
@@ -124,11 +118,11 @@ final class EventDispatcherTest extends TestCase
             };
         }
 
-        $this->listenerProvider->expects($this->once())
-            ->method('getListenersForEvent')
-            ->willReturn($listeners);
+        $this->listenerProvider->shouldReceive('getListenersForEvent')
+            ->once()
+            ->andReturn($listeners);
 
-        $result = $eventDispatcher->dispatch($event);
+        $result = $this->eventDispatcher->dispatch($event);
 
         $this->assertSame($result, $event);
     }
@@ -155,19 +149,17 @@ final class EventDispatcherTest extends TestCase
      */
     public function testAddListenerForEventWillProxyToInternalListenerProvider(): void
     {
-        $dispatcher = new EventDispatcher($this->listenerProvider);
-
         $event = new \stdClass();
         $priority = 10;
         $listener = static function (\stdClass $event): void {
             echo $event->name;
         };
 
-        $this->listenerProvider->expects($this->once())
-            ->method('addListenerForEvent')
+        $this->listenerProvider->shouldReceive('addListenerForEvent')
+            ->once()
             ->with($event, $listener, $priority);
 
-        $dispatcher->addListenerForEvent($event, $listener, $priority);
+        $this->eventDispatcher->addListenerForEvent($event, $listener, $priority);
     }
 
     /**
@@ -175,8 +167,6 @@ final class EventDispatcherTest extends TestCase
      */
     public function testAddListenersForEventWillProxyToInternalListenerProvider(): void
     {
-        $dispatcher = new EventDispatcher($this->listenerProvider);
-
         $event = new \stdClass();
         $priority = 100;
         $listeners = [
@@ -188,10 +178,10 @@ final class EventDispatcherTest extends TestCase
             },
         ];
 
-        $this->listenerProvider->expects($this->once())
-            ->method('addListenersForEvent')
+        $this->listenerProvider->shouldReceive('addListenersForEvent')
+            ->once()
             ->with($event, $listeners, $priority);
 
-        $dispatcher->addListenersForEvent($event, $listeners, $priority);
+        $this->eventDispatcher->addListenersForEvent($event, $listeners, $priority);
     }
 }

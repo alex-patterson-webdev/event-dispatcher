@@ -1,8 +1,8 @@
+includes:
+    - .arp/generated/phpstan.neon
+
 parameters:
     level: 9
-    paths:
-        - src
-        - test/unit
     parallel:
         maximumNumberOfProcesses: 1
     tmpDir: /tmp/event-dispatcher-phpstan

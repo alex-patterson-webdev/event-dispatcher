@@ -1,9 +1,10 @@
 vendor/
-/composer.lock
 .idea/
 composer.phar
 .phpunit.result.cache
 .phpunit.cache/
+/.arp/generated/.phpstan/
+/.arp/generated/.phpunit-cache/
 coverage.xml
 clover.xml
 .php_cs.cache

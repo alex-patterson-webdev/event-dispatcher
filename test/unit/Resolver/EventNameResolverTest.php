@@ -7,12 +7,13 @@ namespace ArpTest\EventDispatcher\Resolver;
 use Arp\EventDispatcher\Resolver\EventNameAwareInterface;
 use Arp\EventDispatcher\Resolver\EventNameResolver;
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
 #[CoversClass(EventNameResolver::class)]
-final class EventNameResolverTest extends TestCase
+final class EventNameResolverTest extends MockeryTestCase
 {
     public function testImplementsEventNameResolverInterface(): void
     {
@@ -53,11 +54,12 @@ final class EventNameResolverTest extends TestCase
         $resolver = new EventNameResolver();
 
         $eventName = 'FooEvent';
-        $event = $this->getMockForAbstractClass(EventNameAwareInterface::class);
+        /** @var EventNameAwareInterface&MockInterface $event */
+        $event = \Mockery::mock(EventNameAwareInterface::class);
 
-        $event->expects($this->once())
-            ->method('getEventName')
-            ->willReturn($eventName);
+        $event->shouldReceive('getEventName')
+            ->once()
+            ->andReturn($eventName);
 
         $this->assertSame($eventName, $resolver->resolveEventName($event));
     }
