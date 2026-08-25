@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * ARP generated formatter projection.
- * Standards release: 0.7.0
+ * Standards release: 0.7.1
  * Compatibility profile: php84-modern (^8.4)
  * PHP CS Fixer constraint: ^3.95
  * Risky rules are deliberately disabled.

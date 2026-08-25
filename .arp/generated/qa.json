@@ -1,6 +1,6 @@
 {
     "schema_version": 1,
-    "release": "0.7.0",
+    "release": "0.7.1",
     "profile": "component-library",
     "compatibility_profile": "php84-modern",
     "php": "^8.4",
@@ -9,9 +9,9 @@
     "capabilities": [],
     "validation": [],
     "exceptions": [],
-    "commands": {"metadata":"vendor/bin/arp-standards metadata check --manifest=.arp/standards.json","platform":"composer check-platform-reqs --lock","test":"composer test","analyse":"composer analyse","style-check":"vendor/bin/arp-standards style check --manifest=.arp/standards.json","style-fix":"vendor/bin/arp-standards style fix --manifest=.arp/standards.json","php-syntax":"vendor/bin/arp-standards php-syntax --manifest=.arp/standards.json","audit":"composer audit --locked","whitespace":"git diff --check","qa":"vendor/bin/arp-standards qa --manifest=.arp/standards.json"},
-    "execution_environments": ["php"],
-    "complete_qa": [{"id":"standards","execution_environment":"php","command":["vendor/bin/arp-standards","check","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"metadata","execution_environment":"php","command":["vendor/bin/arp-standards","metadata","check","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"platform","execution_environment":"php","command":["composer","check-platform-reqs","--lock"],"working_directory":".","timeout_seconds":600},{"id":"php-syntax","execution_environment":"php","command":["vendor/bin/arp-standards","php-syntax","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"style-check","execution_environment":"php","command":["vendor/bin/arp-standards","style","check","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"analyse","execution_environment":"php","command":["composer","analyse"],"working_directory":".","timeout_seconds":600},{"id":"test","execution_environment":"php","command":["composer","test"],"working_directory":".","timeout_seconds":600}],
+    "commands": {"metadata":"vendor/bin/arp-standards metadata check --manifest=.arp/standards.json","platform":"composer check-platform-reqs --lock","test":"composer test","analyse":"composer analyse","style-check":"vendor/bin/arp-standards style check --manifest=.arp/standards.json","style-fix":"vendor/bin/arp-standards style fix --manifest=.arp/standards.json","php-syntax":"vendor/bin/arp-standards php-syntax --manifest=.arp/standards.json","audit":"composer audit --locked","whitespace":"vendor/bin/arp-standards whitespace --manifest=.arp/standards.json","qa":"vendor/bin/arp-standards qa --manifest=.arp/standards.json"},
+    "execution_environments": ["php","repository"],
+    "complete_qa": [{"id":"standards","execution_environment":"php","command":["vendor/bin/arp-standards","check","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"metadata","execution_environment":"php","command":["vendor/bin/arp-standards","metadata","check","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"platform","execution_environment":"php","command":["composer","check-platform-reqs","--lock"],"working_directory":".","timeout_seconds":600},{"id":"php-syntax","execution_environment":"php","command":["vendor/bin/arp-standards","php-syntax","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"style-check","execution_environment":"php","command":["vendor/bin/arp-standards","style","check","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600},{"id":"analyse","execution_environment":"php","command":["composer","analyse"],"working_directory":".","timeout_seconds":600},{"id":"test","execution_environment":"php","command":["composer","test"],"working_directory":".","timeout_seconds":600},{"id":"whitespace","execution_environment":"repository","command":["vendor/bin/arp-standards","whitespace","--manifest=.arp/standards.json"],"working_directory":".","timeout_seconds":600}],
     "ownership": {
         "formatter": "php-cs-fixer",
         "static_analysis": "phpstan",

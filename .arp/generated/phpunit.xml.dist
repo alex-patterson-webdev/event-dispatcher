@@ -4,7 +4,7 @@
          bootstrap="../../vendor/autoload.php"
          cacheDirectory=".phpunit-cache"
          colors="true">
-    <!-- ARP generated PHPUnit projection. Release 0.7.0; profile component-library; PHPUnit ^10.5. -->
+    <!-- ARP generated PHPUnit projection. Release 0.7.1; profile component-library; PHPUnit ^10.5. -->
     <!-- Metadata policy: attributes. -->
     <testsuites>
         <testsuite name="unit">

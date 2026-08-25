@@ -1,5 +1,5 @@
 # ARP generated PHPStan projection.
-# Standards release: 0.7.0
+# Standards release: 0.7.1
 # Compatibility profile: php84-modern (^8.4)
 # PHPStan constraint: ^2.2
 includes:

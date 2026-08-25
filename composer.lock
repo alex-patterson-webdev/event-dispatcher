@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e446ef240d3504a41e1e24f229b45977",
+    "content-hash": "3df716234d163a74f5bfebe065bdd0fd",
     "packages": [
         {
             "name": "psr/event-dispatcher",
@@ -60,17 +60,17 @@
     "packages-dev": [
         {
             "name": "alex-patterson-webdev/development-standards",
-            "version": "0.7.0",
+            "version": "0.7.1",
             "source": {
                 "type": "git",
                 "url": "ssh://git@gitlab.alpat.co.uk:2222/library/development-standards.git",
-                "reference": "ae29a787b7c72b361fa9bc4bb53fcdf9caa50308"
+                "reference": "00bab6279e8d97da57674da9ec48417f80a01631"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://satis.alpat.co.uk/dist/alex-patterson-webdev/development-standards/alex-patterson-webdev-development-standards-0.7.0-d39139.zip",
-                "reference": "ae29a787b7c72b361fa9bc4bb53fcdf9caa50308",
-                "shasum": "417e6dfad2938e49c67c10f5ed0fea65b3481738"
+                "url": "https://satis.alpat.co.uk/dist/alex-patterson-webdev/development-standards/alex-patterson-webdev-development-standards-0.7.1-2af026.zip",
+                "reference": "00bab6279e8d97da57674da9ec48417f80a01631",
+                "shasum": "0cc1ee8763e47759964dcc1aed02560afe46ee03"
             },
             "require": {
                 "friendsofphp/php-cs-fixer": "^3.95",
@@ -111,6 +111,9 @@
                 "php-syntax": [
                     "@php bin/validate-package-php-syntax.php"
                 ],
+                "whitespace": [
+                    "@php bin/arp-standards whitespace"
+                ],
                 "style-check": [
                     "@php bin/arp-standards style check --config=.php-cs-fixer.dist.php"
                 ],
@@ -149,14 +152,15 @@
                 "qa": [
                     "@composer validate --strict",
                     "@composer check-platform-reqs --lock",
-                    "@check"
+                    "@check",
+                    "@whitespace"
                 ]
             },
             "license": [
                 "proprietary"
             ],
             "description": "Shared development standards and tooling for ARP projects.",
-            "time": "2026-08-24T19:56:40+00:00"
+            "time": "2026-08-25T01:10:26+00:00"
         },
         {
             "name": "clue/ndjson-react",

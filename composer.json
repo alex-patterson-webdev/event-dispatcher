@@ -20,7 +20,7 @@
         "psr/event-dispatcher": "^1"
     },
     "require-dev": {
-        "alex-patterson-webdev/development-standards": "0.7.0",
+        "alex-patterson-webdev/development-standards": "0.7.1",
         "friendsofphp/php-cs-fixer": "^3.95",
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.2",

@@ -1,13 +1,13 @@
 {
     "schema_version": 1,
     "package": "alex-patterson-webdev/development-standards",
-    "release": "0.7.0",
+    "release": "0.7.1",
     "source": {
         "type": "composer",
         "package": "alex-patterson-webdev/development-standards",
         "reference": {
             "type": "tag",
-            "value": "0.7.0"
+            "value": "0.7.1"
         },
         "authority": {
             "release": "standards/release.json",
@@ -33,31 +33,31 @@
     "projections": {
         "agents": {
             "path": "AGENTS.md",
-            "sha256": "23da10e5c1aa4eb3a28e58dcd5f28749a190ca58dd683cd1993fc2eaff742813"
+            "sha256": "979ea992a0e6defd202f342969ff3bc86ac4566e30e9fa5bcd1ec8ccc41c5739"
         },
         "formatter": {
             "path": ".arp/generated/php-cs-fixer.php",
-            "sha256": "2435d3d730f8635eab3b56ceb48178495f383c009660c6a06af9d3645f22168c"
+            "sha256": "6a551d34d97b067c5eedda704b44bcec705401c2130be03fb3c7ecb6efe31036"
         },
         "static_analysis": {
             "path": ".arp/generated/phpstan.neon",
-            "sha256": "aed333f236805b3260b5424065c20360ec0c63f8ffce34b81b7c687c7f826d86"
+            "sha256": "c7c512d68bffc8748831c9286d11e5ddc9fa942d5e872848710bae1dbf79cfe9"
         },
         "testing": {
             "path": ".arp/generated/phpunit.xml.dist",
-            "sha256": "5eaf29fbe0a730db4119c2ce3bbe93fe94089c24285029a8a446ecff64eff90d"
+            "sha256": "4449d3ec7d5fced32f6d56ae68db081a2e0ac9fc6e13ce186072d58f6682a9c1"
         },
         "qa": {
             "path": ".arp/generated/qa.json",
-            "sha256": "6a8a848c818ecb9e01e38122f941ca39001d6c96ed57c7d2819581618019cd38"
+            "sha256": "04f088fdd8098f1de60cb69c92c57f5fbf8f4ffe26b1499f8f3e89c95686f689"
         },
         "php_ci_bootstrap": {
             "path": ".arp/generated/php-ci-bootstrap.sh",
-            "sha256": "c9981ff4b68ea63842932bdd882b115f0f2a182cb64d12512300d9e521738b3a"
+            "sha256": "d1ce60cb576956283a58308f23da24fe41e478488ffbf7cecab6d6611f66ba9b"
         },
         "gitlab": {
             "path": ".gitlab/standards.yml",
-            "sha256": "a80ccfbdbf1af5ce3258053677c4e36161bbd196354db958dabc18ca4d728276"
+            "sha256": "c53fed5578dbd0d0a7e3c2234fda41fc554d7d6fd5fcc1c564c235c7dc5a3e2f"
         }
     }
 }
