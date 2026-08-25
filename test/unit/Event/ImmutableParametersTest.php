@@ -55,7 +55,7 @@ final class ImmutableParametersTest extends TestCase
         $params->setParams(
             [
                 'foo' => 'bar',
-            ]
+            ],
         );
 
         $this->assertEquals($data, $params->getParams());
@@ -82,8 +82,8 @@ final class ImmutableParametersTest extends TestCase
             new Parameters(
                 [
                     'foo' => 123,
-                ]
-            )
+                ],
+            ),
         );
 
         $this->assertFalse($immutableParameters->isEmpty());
@@ -96,8 +96,8 @@ final class ImmutableParametersTest extends TestCase
                 [
                     'foo' => 123,
                     'bar' => true,
-                ]
-            )
+                ],
+            ),
         );
 
         $this->assertTrue($immutableParameters->hasParam('foo'));
@@ -112,8 +112,8 @@ final class ImmutableParametersTest extends TestCase
                 [
                     'foo' => 456,
                     'bar' => 'Hello World!',
-                ]
-            )
+                ],
+            ),
         );
 
         $this->assertSame(456, $immutableParameters->getParam('foo'));
@@ -167,7 +167,7 @@ final class ImmutableParametersTest extends TestCase
                 'foo' => 'Hello',
                 'bar' => 'test',
                 'baz' => 123,
-            ]
+            ],
         );
 
         $this->parameters->expects($this->once())

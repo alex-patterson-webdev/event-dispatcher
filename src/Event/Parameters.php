@@ -153,7 +153,7 @@ final class Parameters implements ParametersInterface
 
         throw new \InvalidArgumentException(sprintf(
             'Parameter keys must be strings; %s key provided',
-            get_debug_type($name)
+            get_debug_type($name),
         ));
     }
 }

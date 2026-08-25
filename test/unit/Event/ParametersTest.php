@@ -172,7 +172,7 @@ final class ParametersTest extends TestCase
 
         $this->assertTrue(
             $params->isEmpty(),
-            'Method isEmpty() returned false when the params collection was empty'
+            'Method isEmpty() returned false when the params collection was empty',
         );
     }
 
@@ -188,7 +188,7 @@ final class ParametersTest extends TestCase
 
         $this->assertFalse(
             $params->isEmpty(),
-            'Method isEmpty() returned true when the params collection was not empty'
+            'Method isEmpty() returned true when the params collection was not empty',
         );
     }
 

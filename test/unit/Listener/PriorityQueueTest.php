@@ -26,7 +26,7 @@ final class PriorityQueueTest extends TestCase
 
         $this->assertSame(
             ($priority1 <=> $priority2),
-            $priorityQueue->compare($priority1, $priority2)
+            $priorityQueue->compare($priority1, $priority2),
         );
     }
 

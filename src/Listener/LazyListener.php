@@ -50,8 +50,8 @@ class LazyListener
                 sprintf(
                     'The method \'%s\' is not callable for lazy load factory \'%s\'',
                     $this->factoryMethodName,
-                    $this->getCallableTargetType($factory)
-                )
+                    $this->getCallableTargetType($factory),
+                ),
             );
         }
 
@@ -61,8 +61,8 @@ class LazyListener
                 sprintf(
                     'The method \'%s\' is not callable for lazy load event listener \'%s\'',
                     $this->listenerMethodName,
-                    $this->getCallableTargetType($listener)
-                )
+                    $this->getCallableTargetType($listener),
+                ),
             );
         }
 

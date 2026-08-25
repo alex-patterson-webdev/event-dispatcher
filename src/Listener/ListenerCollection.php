@@ -37,7 +37,7 @@ class ListenerCollection implements ListenerCollectionInterface
             if (!is_callable($listener)) {
                 throw new EventListenerException(sprintf(
                     'Event listeners must be callable; %s provided',
-                    get_debug_type($listener)
+                    get_debug_type($listener),
                 ));
             }
 

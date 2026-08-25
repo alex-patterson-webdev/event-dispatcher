@@ -72,7 +72,7 @@ class ListenerProvider implements AddableListenerProviderInterface
             throw new EventListenerException(
                 sprintf('Failed to resolve the event name : %s', $e->getMessage()),
                 $e->getCode(),
-                $e
+                $e,
             );
         }
 

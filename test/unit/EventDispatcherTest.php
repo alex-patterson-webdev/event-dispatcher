@@ -58,13 +58,13 @@ final class EventDispatcherTest extends TestCase
     #[DataProvider('getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData')]
     public function testDispatchWillNotPropagationEventIfItIsStoppedWithinAListener(
         int $listenerCount,
-        int $stopIndex
+        int $stopIndex,
     ): void {
         if ($stopIndex >= $listenerCount) {
             $this->fail(sprintf(
                 'The stop index \'%d\' must be less than the number of event listeners \'%d\'.',
                 $listenerCount,
-                $stopIndex
+                $stopIndex,
             ));
         }
 
@@ -113,7 +113,7 @@ final class EventDispatcherTest extends TestCase
     #[DataProvider('getDispatchWillInvokeEventListenersForProvidedEventData')]
     public function testDispatchWillInvokeEventListenersForProvidedEvent(
         object $event,
-        int $numberOfListeners = 0
+        int $numberOfListeners = 0,
     ): void {
         $eventDispatcher = new EventDispatcher($this->listenerProvider);
 
