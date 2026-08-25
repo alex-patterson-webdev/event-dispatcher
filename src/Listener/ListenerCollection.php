@@ -8,7 +8,7 @@ use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 
 class ListenerCollection implements ListenerCollectionInterface
 {
-    private PriorityQueue $listeners;
+    private readonly PriorityQueue $listeners;
 
     private int $queueOrder = PHP_INT_MAX;
 
@@ -35,10 +35,12 @@ class ListenerCollection implements ListenerCollectionInterface
     {
         foreach ($listeners as $listener) {
             if (!is_callable($listener)) {
-                throw new EventListenerException(sprintf(
-                    'Event listeners must be callable; %s provided',
-                    get_debug_type($listener),
-                ));
+                throw new EventListenerException(
+                    sprintf(
+                        'Event listeners must be callable; %s provided',
+                        get_debug_type($listener),
+                    ),
+                );
             }
 
             $this->addListener($listener, $priority);

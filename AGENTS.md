@@ -213,6 +213,12 @@ deployment, and compatibility requirements remain in the protected project-local
 - Listeners added during dispatch do not affect the active dispatch, but may affect later dispatches.
 - `Parameters` is string-keyed. Invalid keys should fail with a clear exception.
 - `ImmutableParameters` setter/remover methods intentionally perform no mutation.
+- `AggregateListenerInterface` is public extension API for aggregates that register listeners through an
+  `AddListenerAwareInterface` boundary.
+- `NamedEvent::$eventName` and `ListenerProvider::$eventNameResolver` are protected extension points. Preserve their
+  subclass mutability; readonly or constructor-promotion changes require explicit compatibility approval.
+- `PriorityQueue` is a final ordered-collection implementation because its comparison contract protects listener
+  priority and same-priority insertion order.
 
 ## Validation
 

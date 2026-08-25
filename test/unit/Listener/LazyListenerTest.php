@@ -125,7 +125,7 @@ final class LazyListenerTest extends MockeryTestCase
         };
 
         $factory2 = new class ($listener1) {
-            private object $listener;
+            private readonly object $listener;
 
             public function __construct(object $listener)
             {

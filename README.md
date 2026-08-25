@@ -107,6 +107,15 @@ Ordering rules:
 Because dispatch iterates over a cloned queue, listeners added during a dispatch do not affect the active dispatch. They
 can affect later dispatches through the same provider.
 
+### Extension Contracts
+
+`AggregateListenerInterface` is public extension API for listener aggregates that register their listeners through an
+`AddListenerAwareInterface` boundary. `NamedEvent::$eventName` and `ListenerProvider::$eventNameResolver` remain
+protected mutable extension points for compatible subclasses.
+
+`PriorityQueue` is deliberately final: its comparison implementation protects higher-priority-first ordering and
+same-priority insertion order.
+
 ## Event Names
 
 `Arp\EventDispatcher\Resolver\EventNameResolver` resolves event names as follows:

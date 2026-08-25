@@ -33,7 +33,7 @@
     "projections": {
         "agents": {
             "path": "AGENTS.md",
-            "sha256": "4314e59407f9e1fa3826cf92a5a156e7ff8d70e1398c4d0e58528a2544b55a6d"
+            "sha256": "23da10e5c1aa4eb3a28e58dcd5f28749a190ca58dd683cd1993fc2eaff742813"
         },
         "formatter": {
             "path": ".arp/generated/php-cs-fixer.php",

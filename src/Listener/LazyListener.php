@@ -8,7 +8,7 @@ use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 
 class LazyListener
 {
-    private object $factory;
+    private readonly object $factory;
 
     private string $factoryMethodName = '__invoke';
 
