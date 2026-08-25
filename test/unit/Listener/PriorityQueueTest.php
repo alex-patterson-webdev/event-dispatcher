@@ -7,10 +7,10 @@ namespace ArpTest\EventDispatcher\Listener;
 use Arp\EventDispatcher\Listener\PriorityQueue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(PriorityQueue::class)]
-final class PriorityQueueTest extends TestCase
+final class PriorityQueueTest extends MockeryTestCase
 {
     public function testExtendsSplPriorityQueue(): void
     {

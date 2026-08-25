@@ -8,11 +8,11 @@ use Arp\EventDispatcher\Event\AbstractEvent;
 use Arp\EventDispatcher\Event\Parameters;
 use ArpTest\EventDispatcher\Fixtures\ParameterizedEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(AbstractEvent::class)]
 #[CoversClass(Parameters::class)]
-final class AbstractEventTest extends TestCase
+final class AbstractEventTest extends MockeryTestCase
 {
     public function testConstructorPreservesArrayParameters(): void
     {

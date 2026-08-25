@@ -8,13 +8,13 @@ use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\ImmutableEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 #[CoversClass(ImmutableEventDispatcher::class)]
 #[CoversClass(AbstractEventDispatcher::class)]
-final class ImmutableEventDispatcherTest extends TestCase
+final class ImmutableEventDispatcherTest extends MockeryTestCase
 {
     private ListenerProviderInterface&MockObject $listenerProvider;
 

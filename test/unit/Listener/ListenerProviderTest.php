@@ -13,10 +13,10 @@ use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
 use Arp\EventDispatcher\Resolver\Exception\EventNameResolverException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
-final class ListenerProviderTest extends TestCase
+final class ListenerProviderTest extends MockeryTestCase
 {
     private EventNameResolverInterface&MockObject $eventNameResolver;
 

@@ -8,10 +8,10 @@ use Arp\EventDispatcher\Event\Parameters;
 use Arp\EventDispatcher\Event\ParametersInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(Parameters::class)]
-final class ParametersTest extends TestCase
+final class ParametersTest extends MockeryTestCase
 {
     /**
      * Assert that the class implements the ParametersInterface

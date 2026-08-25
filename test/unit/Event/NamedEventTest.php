@@ -10,11 +10,11 @@ use Arp\EventDispatcher\Event\ParametersInterface;
 use Arp\EventDispatcher\Resolver\EventNameAwareInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(NamedEvent::class)]
 #[CoversClass(AbstractEvent::class)]
-final class NamedEventTest extends TestCase
+final class NamedEventTest extends MockeryTestCase
 {
     /**
      * Assert that the class implements EventNameAwareInterface

@@ -9,10 +9,10 @@ use Arp\EventDispatcher\Resolver\EventNameResolver;
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(EventNameResolver::class)]
-final class EventNameResolverTest extends TestCase
+final class EventNameResolverTest extends MockeryTestCase
 {
     public function testImplementsEventNameResolverInterface(): void
     {

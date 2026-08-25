@@ -13,13 +13,13 @@ use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 #[CoversClass(EventDispatcher::class)]
 #[CoversClass(AbstractEventDispatcher::class)]
-final class EventDispatcherTest extends TestCase
+final class EventDispatcherTest extends MockeryTestCase
 {
     private AddableListenerProviderInterface&MockObject $listenerProvider;
 

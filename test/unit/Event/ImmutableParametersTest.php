@@ -9,10 +9,10 @@ use Arp\EventDispatcher\Event\Parameters;
 use Arp\EventDispatcher\Event\ParametersInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(ImmutableParameters::class)]
-final class ImmutableParametersTest extends TestCase
+final class ImmutableParametersTest extends MockeryTestCase
 {
     private ParametersInterface&MockObject $parameters;
 

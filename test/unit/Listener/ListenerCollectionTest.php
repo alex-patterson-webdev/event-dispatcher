@@ -7,9 +7,9 @@ namespace ArpTest\EventDispatcher\Listener;
 use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use Arp\EventDispatcher\Listener\ListenerCollection;
 use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
-final class ListenerCollectionTest extends TestCase
+final class ListenerCollectionTest extends MockeryTestCase
 {
     public function testImplementsListenerCollectionInterface(): void
     {

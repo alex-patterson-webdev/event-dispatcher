@@ -9,10 +9,10 @@ use Arp\EventDispatcher\Listener\LazyListener;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\ExpectationFailedException;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(LazyListener::class)]
-final class LazyListenerTest extends TestCase
+final class LazyListenerTest extends MockeryTestCase
 {
     public function testIsCallable(): void
     {

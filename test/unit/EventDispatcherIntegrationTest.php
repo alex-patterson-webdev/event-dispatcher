@@ -16,7 +16,7 @@ use ArpTest\EventDispatcher\Fixtures\EventLog;
 use ArpTest\EventDispatcher\Fixtures\ParentEvent;
 use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
 #[CoversClass(AbstractEventDispatcher::class)]
 #[CoversClass(NamedEvent::class)]
@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ListenerProvider::class)]
 #[CoversClass(PriorityQueue::class)]
 #[CoversClass(EventNameResolver::class)]
-final class EventDispatcherIntegrationTest extends TestCase
+final class EventDispatcherIntegrationTest extends MockeryTestCase
 {
     public function testDispatchInvokesListenersWithSameEventInPriorityOrderAndIgnoresReturnValues(): void
     {

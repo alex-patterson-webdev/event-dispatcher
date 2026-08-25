@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace ArpTest\EventDispatcher\Listener\Exception;
 
 use Arp\EventDispatcher\Listener\Exception\EventListenerException;
-use PHPUnit\Framework\TestCase;
+use Mockery\Adapter\Phpunit\MockeryTestCase;
 
-final class EventListenerExceptionTest extends TestCase
+final class EventListenerExceptionTest extends MockeryTestCase
 {
     public function testImplementsException(): void
     {
