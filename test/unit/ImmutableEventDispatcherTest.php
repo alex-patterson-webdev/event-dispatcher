@@ -16,26 +16,25 @@ final class ImmutableEventDispatcherTest extends MockeryTestCase
 {
     private ListenerProviderInterface&MockInterface $listenerProvider;
 
+    private ImmutableEventDispatcher $eventDispatcher;
+
     public function setUp(): void
     {
         $this->listenerProvider = \Mockery::mock(ListenerProviderInterface::class);
+        $this->eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
     }
 
     public function testImplementsEventDispatcherInterface(): void
     {
-        $eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
-
-        $this->assertInstanceOf(EventDispatcherInterface::class, $eventDispatcher);
+        $this->assertInstanceOf(EventDispatcherInterface::class, $this->eventDispatcher);
     }
 
-    public function testDispatchOfInternalEventDispatcher(): void
+    public function testDispatchRequestsListenersFromProvider(): void
     {
-        $eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
-
         $this->listenerProvider->shouldReceive('getListenersForEvent')
             ->once()
             ->andReturn([]);
 
-        $eventDispatcher->dispatch(new \stdClass());
+        $this->eventDispatcher->dispatch(new \stdClass());
     }
 }

@@ -21,25 +21,26 @@ final class EventDispatcherTest extends MockeryTestCase
 {
     private AddableListenerProviderInterface&MockInterface $listenerProvider;
 
+    private EventDispatcher $eventDispatcher;
+
     public function setUp(): void
     {
         $this->listenerProvider = \Mockery::mock(AddableListenerProviderInterface::class);
+        $this->eventDispatcher = new EventDispatcher($this->listenerProvider);
     }
 
     public function testImplementsEventDispatcherInterface(): void
     {
-        $this->assertInstanceOf(EventDispatcherInterface::class, new EventDispatcher($this->listenerProvider));
+        $this->assertInstanceOf(EventDispatcherInterface::class, $this->eventDispatcher);
     }
 
     public function testImplementsAddListenerAwareInterface(): void
     {
-        $this->assertInstanceOf(AddListenerAwareInterface::class, new EventDispatcher($this->listenerProvider));
+        $this->assertInstanceOf(AddListenerAwareInterface::class, $this->eventDispatcher);
     }
 
     public function testDispatchWillPreventEventPropagationIfProvidedEventHasPropagationStopped(): void
     {
-        $eventDispatcher = new EventDispatcher($this->listenerProvider);
-
         /** @var StoppableEventInterface&MockInterface $event */
         $event = \Mockery::mock(StoppableEventInterface::class);
 
@@ -49,11 +50,11 @@ final class EventDispatcherTest extends MockeryTestCase
 
         $this->listenerProvider->shouldNotReceive('getListenersForEvent');
 
-        $this->assertSame($event, $eventDispatcher->dispatch($event));
+        $this->assertSame($event, $this->eventDispatcher->dispatch($event));
     }
 
     #[DataProvider('getDispatchWillPreventEventPropagationIfItIsStoppedWithinAListenerData')]
-    public function testDispatchWillNotPropagationEventIfItIsStoppedWithinAListener(
+    public function testDispatchStopsInvokingListenersWhenEventStopsPropagation(
         int $listenerCount,
         int $stopIndex,
     ): void {
@@ -64,8 +65,6 @@ final class EventDispatcherTest extends MockeryTestCase
                 $stopIndex,
             ));
         }
-
-        $eventDispatcher = new EventDispatcher($this->listenerProvider);
 
         /** @var StoppableEventInterface&MockInterface $event */
         $event = \Mockery::mock(StoppableEventInterface::class);
@@ -90,7 +89,7 @@ final class EventDispatcherTest extends MockeryTestCase
             ->times(1 + count($isStopped))
             ->andReturn(false, ...$isStopped);
 
-        $this->assertSame($event, $eventDispatcher->dispatch($event));
+        $this->assertSame($event, $this->eventDispatcher->dispatch($event));
     }
 
     /**
@@ -108,12 +107,10 @@ final class EventDispatcherTest extends MockeryTestCase
     }
 
     #[DataProvider('getDispatchWillInvokeEventListenersForProvidedEventData')]
-    public function testDispatchWillInvokeEventListenersForProvidedEvent(
+    public function testDispatchInvokesProvidedEventListeners(
         object $event,
         int $numberOfListeners = 0,
     ): void {
-        $eventDispatcher = new EventDispatcher($this->listenerProvider);
-
         $listeners = [];
 
         for ($x = 0; $x < $numberOfListeners; $x++) {
@@ -125,7 +122,7 @@ final class EventDispatcherTest extends MockeryTestCase
             ->once()
             ->andReturn($listeners);
 
-        $result = $eventDispatcher->dispatch($event);
+        $result = $this->eventDispatcher->dispatch($event);
 
         $this->assertSame($result, $event);
     }
@@ -152,8 +149,6 @@ final class EventDispatcherTest extends MockeryTestCase
      */
     public function testAddListenerForEventWillProxyToInternalListenerProvider(): void
     {
-        $dispatcher = new EventDispatcher($this->listenerProvider);
-
         $event = new \stdClass();
         $priority = 10;
         $listener = static function (\stdClass $event): void {
@@ -164,7 +159,7 @@ final class EventDispatcherTest extends MockeryTestCase
             ->once()
             ->with($event, $listener, $priority);
 
-        $dispatcher->addListenerForEvent($event, $listener, $priority);
+        $this->eventDispatcher->addListenerForEvent($event, $listener, $priority);
     }
 
     /**
@@ -172,8 +167,6 @@ final class EventDispatcherTest extends MockeryTestCase
      */
     public function testAddListenersForEventWillProxyToInternalListenerProvider(): void
     {
-        $dispatcher = new EventDispatcher($this->listenerProvider);
-
         $event = new \stdClass();
         $priority = 100;
         $listeners = [
@@ -189,6 +182,6 @@ final class EventDispatcherTest extends MockeryTestCase
             ->once()
             ->with($event, $listeners, $priority);
 
-        $dispatcher->addListenersForEvent($event, $listeners, $priority);
+        $this->eventDispatcher->addListenersForEvent($event, $listeners, $priority);
     }
 }
