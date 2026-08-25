@@ -11,18 +11,18 @@ use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
 use Arp\EventDispatcher\Listener\ListenerProvider;
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
 use Arp\EventDispatcher\Resolver\Exception\EventNameResolverException;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 final class ListenerProviderTest extends MockeryTestCase
 {
-    private EventNameResolverInterface&MockObject $eventNameResolver;
+    private EventNameResolverInterface&MockInterface $eventNameResolver;
 
     public function setUp(): void
     {
-        $this->eventNameResolver = $this->getMockForAbstractClass(EventNameResolverInterface::class);
+        $this->eventNameResolver = \Mockery::mock(EventNameResolverInterface::class);
     }
 
     public function testImplementsListenerProviderInterface(): void
@@ -49,10 +49,9 @@ final class ListenerProviderTest extends MockeryTestCase
         $provider = new ListenerProvider($this->eventNameResolver);
 
         // We resolve the event name twice, once for 'adding' and once for 'getting'
-        $this->eventNameResolver
-            ->expects($this->exactly(2))
-            ->method('resolveEventName')
-            ->willReturn(\stdClass::class);
+        $this->eventNameResolver->shouldReceive('resolveEventName')
+            ->twice()
+            ->andReturn(\stdClass::class);
 
         $event = new \stdClass();
 
@@ -137,10 +136,10 @@ final class ListenerProviderTest extends MockeryTestCase
         $exceptionMessage = 'Test exception message';
         $exception = new EventNameResolverException($exceptionMessage);
 
-        $this->eventNameResolver->expects($this->once())
-            ->method('resolveEventName')
+        $this->eventNameResolver->shouldReceive('resolveEventName')
+            ->once()
             ->with($event)
-            ->willThrowException($exception);
+            ->andThrow($exception);
 
         $this->expectException(EventListenerException::class);
         $this->expectExceptionMessage(sprintf('Failed to resolve the event name : %s', $exceptionMessage));
@@ -153,10 +152,10 @@ final class ListenerProviderTest extends MockeryTestCase
         $provider = new ListenerProvider($this->eventNameResolver);
         $event = new \stdClass();
 
-        $this->eventNameResolver->expects($this->once())
-            ->method('resolveEventName')
+        $this->eventNameResolver->shouldReceive('resolveEventName')
+            ->once()
             ->with($event)
-            ->willReturn(\stdClass::class);
+            ->andReturn(\stdClass::class);
 
         $this->expectException(EventListenerException::class);
         $this->expectExceptionMessage('Event listeners must be callable; stdClass provided');
@@ -167,32 +166,25 @@ final class ListenerProviderTest extends MockeryTestCase
     #[DataProvider('getAddListenerForEventData')]
     public function testAddListenerForEvent(callable $listener, int $priority = 1): void
     {
-        /** @var ListenerProvider&MockObject $provider */
-        $provider = $this->getMockBuilder(ListenerProvider::class)
-            ->setConstructorArgs([$this->eventNameResolver])
-            ->onlyMethods(['createListenerCollection'])
-            ->getMock();
-
+        $provider = new ListenerProvider($this->eventNameResolver);
         $event = new \stdClass();
         $eventName = \stdClass::class;
+        $baselineListener = static function (): void {
+        };
 
-        $this->eventNameResolver->expects($this->once())
-            ->method('resolveEventName')
+        $this->eventNameResolver->shouldReceive('resolveEventName')
+            ->times(3)
             ->with($event)
-            ->willReturn($eventName);
+            ->andReturn($eventName);
 
-        /** @var ListenerCollectionInterface<mixed>&MockObject $collection */
-        $collection = $this->getMockForAbstractClass(ListenerCollectionInterface::class);
-
-        $provider->expects($this->once())
-            ->method('createListenerCollection')
-            ->willReturn($collection);
-
-        $collection->expects($this->once())
-            ->method('addListener')
-            ->with($listener, $priority);
-
+        $provider->addListenerForEvent($event, $baselineListener, 0);
         $provider->addListenerForEvent($event, $listener, $priority);
+
+        $expected = $priority >= 0
+            ? [$listener, $baselineListener]
+            : [$baselineListener, $listener];
+
+        $this->assertSame($expected, [...$provider->getListenersForEvent($event)]);
     }
 
     /**

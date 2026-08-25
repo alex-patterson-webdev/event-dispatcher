@@ -6,9 +6,9 @@ namespace ArpTest\EventDispatcher;
 
 use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\ImmutableEventDispatcher;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\MockObject\MockObject;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
@@ -16,11 +16,11 @@ use Psr\EventDispatcher\ListenerProviderInterface;
 #[CoversClass(AbstractEventDispatcher::class)]
 final class ImmutableEventDispatcherTest extends MockeryTestCase
 {
-    private ListenerProviderInterface&MockObject $listenerProvider;
+    private ListenerProviderInterface&MockInterface $listenerProvider;
 
     public function setUp(): void
     {
-        $this->listenerProvider = $this->getMockForAbstractClass(ListenerProviderInterface::class);
+        $this->listenerProvider = \Mockery::mock(ListenerProviderInterface::class);
     }
 
     public function testImplementsEventDispatcherInterface(): void
@@ -34,9 +34,9 @@ final class ImmutableEventDispatcherTest extends MockeryTestCase
     {
         $eventDispatcher = new ImmutableEventDispatcher($this->listenerProvider);
 
-        $this->listenerProvider->expects($this->once())
-            ->method('getListenersForEvent')
-            ->willReturn([]);
+        $this->listenerProvider->shouldReceive('getListenersForEvent')
+            ->once()
+            ->andReturn([]);
 
         $eventDispatcher->dispatch(new \stdClass());
     }

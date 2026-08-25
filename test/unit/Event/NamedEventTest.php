@@ -8,9 +8,9 @@ use Arp\EventDispatcher\Event\AbstractEvent;
 use Arp\EventDispatcher\Event\NamedEvent;
 use Arp\EventDispatcher\Event\ParametersInterface;
 use Arp\EventDispatcher\Resolver\EventNameAwareInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\MockObject\MockObject;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(NamedEvent::class)]
 #[CoversClass(AbstractEvent::class)]
@@ -47,8 +47,8 @@ final class NamedEventTest extends MockeryTestCase
 
         $this->assertSame($params, $namedEvent->getParameters()->getParams());
 
-        /** @var ParametersInterface<mixed>&MockObject $parameters */
-        $parameters = $this->createMock(ParametersInterface::class);
+        /** @var ParametersInterface<mixed>&MockInterface $parameters */
+        $parameters = \Mockery::mock(ParametersInterface::class);
 
         $namedEvent->setParameters($parameters);
 

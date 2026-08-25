@@ -12,7 +12,7 @@ use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\MockObject\MockObject;
+use Mockery\MockInterface;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
@@ -21,11 +21,11 @@ use Psr\EventDispatcher\StoppableEventInterface;
 #[CoversClass(AbstractEventDispatcher::class)]
 final class EventDispatcherTest extends MockeryTestCase
 {
-    private AddableListenerProviderInterface&MockObject $listenerProvider;
+    private AddableListenerProviderInterface&MockInterface $listenerProvider;
 
     public function setUp(): void
     {
-        $this->listenerProvider = $this->getMockForAbstractClass(AddableListenerProviderInterface::class);
+        $this->listenerProvider = \Mockery::mock(AddableListenerProviderInterface::class);
     }
 
     public function testImplementsEventDispatcherInterface(): void
@@ -42,15 +42,14 @@ final class EventDispatcherTest extends MockeryTestCase
     {
         $eventDispatcher = new EventDispatcher($this->listenerProvider);
 
-        /** @var StoppableEventInterface&MockObject $event */
-        $event = $this->getMockForAbstractClass(StoppableEventInterface::class);
+        /** @var StoppableEventInterface&MockInterface $event */
+        $event = \Mockery::mock(StoppableEventInterface::class);
 
-        $event->expects($this->once())
-            ->method('isPropagationStopped')
-            ->willReturn(true);
+        $event->shouldReceive('isPropagationStopped')
+            ->once()
+            ->andReturn(true);
 
-        $this->listenerProvider->expects($this->never())
-            ->method('getListenersForEvent');
+        $this->listenerProvider->shouldNotReceive('getListenersForEvent');
 
         $this->assertSame($event, $eventDispatcher->dispatch($event));
     }
@@ -70,8 +69,8 @@ final class EventDispatcherTest extends MockeryTestCase
 
         $eventDispatcher = new EventDispatcher($this->listenerProvider);
 
-        /** @var StoppableEventInterface&MockObject $event */
-        $event = $this->getMockForAbstractClass(StoppableEventInterface::class);
+        /** @var StoppableEventInterface&MockInterface $event */
+        $event = \Mockery::mock(StoppableEventInterface::class);
 
         $eventListeners = [];
         $isStopped = [];
@@ -85,13 +84,13 @@ final class EventDispatcherTest extends MockeryTestCase
             }
         }
 
-        $this->listenerProvider->expects($this->once())
-            ->method('getListenersForEvent')
-            ->willReturn($eventListeners);
+        $this->listenerProvider->shouldReceive('getListenersForEvent')
+            ->once()
+            ->andReturn($eventListeners);
 
-        $event->expects($this->exactly(1 + count($isStopped)))
-            ->method('isPropagationStopped')
-            ->willReturn(false, ...$isStopped);
+        $event->shouldReceive('isPropagationStopped')
+            ->times(1 + count($isStopped))
+            ->andReturn(false, ...$isStopped);
 
         $this->assertSame($event, $eventDispatcher->dispatch($event));
     }
@@ -124,9 +123,9 @@ final class EventDispatcherTest extends MockeryTestCase
             };
         }
 
-        $this->listenerProvider->expects($this->once())
-            ->method('getListenersForEvent')
-            ->willReturn($listeners);
+        $this->listenerProvider->shouldReceive('getListenersForEvent')
+            ->once()
+            ->andReturn($listeners);
 
         $result = $eventDispatcher->dispatch($event);
 
@@ -163,8 +162,8 @@ final class EventDispatcherTest extends MockeryTestCase
             echo $event->name;
         };
 
-        $this->listenerProvider->expects($this->once())
-            ->method('addListenerForEvent')
+        $this->listenerProvider->shouldReceive('addListenerForEvent')
+            ->once()
             ->with($event, $listener, $priority);
 
         $dispatcher->addListenerForEvent($event, $listener, $priority);
@@ -188,8 +187,8 @@ final class EventDispatcherTest extends MockeryTestCase
             },
         ];
 
-        $this->listenerProvider->expects($this->once())
-            ->method('addListenersForEvent')
+        $this->listenerProvider->shouldReceive('addListenersForEvent')
+            ->once()
             ->with($event, $listeners, $priority);
 
         $dispatcher->addListenersForEvent($event, $listeners, $priority);

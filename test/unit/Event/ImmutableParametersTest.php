@@ -7,18 +7,18 @@ namespace ArpTest\EventDispatcher\Event;
 use Arp\EventDispatcher\Event\ImmutableParameters;
 use Arp\EventDispatcher\Event\Parameters;
 use Arp\EventDispatcher\Event\ParametersInterface;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\MockObject\MockObject;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(ImmutableParameters::class)]
 final class ImmutableParametersTest extends MockeryTestCase
 {
-    private ParametersInterface&MockObject $parameters;
+    private ParametersInterface&MockInterface $parameters;
 
     public function setUp(): void
     {
-        $this->parameters = $this->createMock(ParametersInterface::class);
+        $this->parameters = \Mockery::mock(ParametersInterface::class);
     }
 
     public function testImplementsParametersInterface(): void
@@ -41,11 +41,11 @@ final class ImmutableParametersTest extends MockeryTestCase
             'hello' => 123,
         ];
 
-        $this->parameters->expects($this->exactly(2))
-            ->method('getParams')
-            ->willReturnOnConsecutiveCalls([], $data);
+        $this->parameters->shouldReceive('getParams')
+            ->twice()
+            ->andReturn([], $data);
 
-        $this->parameters->expects($this->never())->method('setParams');
+        $this->parameters->shouldNotReceive('setParams');
 
         $params = new ImmutableParameters($this->parameters);
 
@@ -65,9 +65,9 @@ final class ImmutableParametersTest extends MockeryTestCase
     {
         $parameters = new ImmutableParameters($this->parameters);
 
-        $this->parameters->expects($this->once())
-            ->method('count')
-            ->willReturn(5);
+        $this->parameters->shouldReceive('count')
+            ->once()
+            ->andReturn(5);
 
         $this->assertSame(5, $parameters->count());
     }
@@ -170,9 +170,9 @@ final class ImmutableParametersTest extends MockeryTestCase
             ],
         );
 
-        $this->parameters->expects($this->once())
-            ->method('getIterator')
-            ->willReturn($iterator);
+        $this->parameters->shouldReceive('getIterator')
+            ->once()
+            ->andReturn($iterator);
 
         $immutableParameters = new ImmutableParameters($this->parameters);
 
