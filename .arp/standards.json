@@ -33,31 +33,31 @@
     "projections": {
         "agents": {
             "path": "AGENTS.md",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "4314e59407f9e1fa3826cf92a5a156e7ff8d70e1398c4d0e58528a2544b55a6d"
         },
         "formatter": {
             "path": ".arp/generated/php-cs-fixer.php",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "2435d3d730f8635eab3b56ceb48178495f383c009660c6a06af9d3645f22168c"
         },
         "static_analysis": {
             "path": ".arp/generated/phpstan.neon",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "aed333f236805b3260b5424065c20360ec0c63f8ffce34b81b7c687c7f826d86"
         },
         "testing": {
             "path": ".arp/generated/phpunit.xml.dist",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "5eaf29fbe0a730db4119c2ce3bbe93fe94089c24285029a8a446ecff64eff90d"
         },
         "qa": {
             "path": ".arp/generated/qa.json",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "6a8a848c818ecb9e01e38122f941ca39001d6c96ed57c7d2819581618019cd38"
         },
         "php_ci_bootstrap": {
             "path": ".arp/generated/php-ci-bootstrap.sh",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "d3d059a66a0c113af294f45b62a252240f460d49b6877d19c264a9062b4ebf10"
         },
         "gitlab": {
             "path": ".gitlab/standards.yml",
-            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+            "sha256": "a80ccfbdbf1af5ce3258053677c4e36161bbd196354db958dabc18ca4d728276"
         }
     }
 }

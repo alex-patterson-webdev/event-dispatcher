@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
+         bootstrap="../../vendor/autoload.php"
+         cacheDirectory=".phpunit-cache"
+         colors="true">
+    <!-- ARP generated PHPUnit projection. Release 0.7.0; profile component-library; PHPUnit ^10.5. -->
+    <!-- Metadata policy: attributes. -->
+    <testsuites>
+        <testsuite name="unit">
+            <directory>../../test/unit</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>../../src</directory>
+        </include>
+    </source>
+</phpunit>
