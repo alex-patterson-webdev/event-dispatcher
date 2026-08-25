@@ -25,8 +25,7 @@
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-mockery": "^2.0",
-        "phpunit/phpunit": "^10.5",
-        "squizlabs/php_codesniffer": "^3.13"
+        "phpunit/phpunit": "^10.5"
     },
     "provide": {
         "psr/event-dispatcher-implementation": "1.0.0"
@@ -42,25 +41,26 @@
         }
     },
     "scripts": {
-        "qa": [
-            "@test",
-            "@analyse",
-            "@cs-check"
-        ],
+        "qa": "@standards-qa",
         "check": "@qa",
-        "test": "php vendor/bin/phpunit --no-coverage",
+        "test": "php vendor/bin/phpunit --configuration=.arp/generated/phpunit.xml.dist --no-coverage --order-by=depends,defects --disallow-test-output --fail-on-risky --fail-on-warning --fail-on-incomplete",
         "test-coverage": [
             "@putenv XDEBUG_MODE=coverage",
-            "php vendor/bin/phpunit --coverage-clover=test/coverage/clover.xml"
+            "php vendor/bin/phpunit --configuration=.arp/generated/phpunit.xml.dist --order-by=depends,defects --disallow-test-output --fail-on-risky --fail-on-warning --fail-on-incomplete --coverage-clover=test/coverage/clover.xml"
         ],
-        "analyse": "php vendor/bin/phpstan analyse -c phpstan.neon --memory-limit=512M",
-        "cs-check": [
-            "@phpcs-check",
-            "@cs-fixer-check"
-        ],
-        "cs-fix": "php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist --sequential",
-        "phpcs-check": "php vendor/bin/phpcs -s --standard=phpcs.xml --colors src/ test/",
-        "cs-fixer-check": "php vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist --sequential",
+        "analyse": "php vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=512M",
+        "cs-check": "@style-check",
+        "cs-fix": "@style-fix",
+        "cs-fixer-check": "@style-check",
+        "diff-check": "git diff --check",
+        "platform": "composer check-platform-reqs --lock",
+        "security-audit": "composer audit --locked",
+        "standards-check": "php vendor/bin/arp-standards check --manifest=.arp/standards.json",
+        "standards-preview": "php vendor/bin/arp-standards preview --manifest=.arp/standards.json",
+        "standards-qa": "php vendor/bin/arp-standards qa --manifest=.arp/standards.json",
+        "standards-update": "php vendor/bin/arp-standards update --manifest=.arp/standards.json",
+        "style-check": "php vendor/bin/arp-standards style check --manifest=.arp/standards.json",
+        "style-fix": "php vendor/bin/arp-standards style fix --manifest=.arp/standards.json",
         "arp:test": "@qa",
         "arp:check": "@cs-check",
         "arp:lint": "@cs-fixer-check",

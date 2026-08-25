@@ -5,7 +5,7 @@ set -eu
 ARP_PHP_EXTENSION_CACHE_DIR=${ARP_PHP_EXTENSION_CACHE_DIR:-.cache/arp/php-extensions}
 ARP_PHP_PLATFORM_DIR=${ARP_PHP_PLATFORM_DIR:-.arp/platform}
 arp_action=${1:-prepare}
-arp_expected_composer_lock_sha256='3f7aaed5d6e42e7691df6cbcdaf683046c33a1f2f8ba371e2ff89587686475ed'
+arp_expected_composer_lock_sha256='a3499a81cb8acf3aa7e21d02a74eceee169f4fabbe95ae543bab0d67da8f13ac'
 arp_build_dependencies_installed=0
 arp_temp_dir=
 

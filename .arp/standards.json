@@ -53,7 +53,7 @@
         },
         "php_ci_bootstrap": {
             "path": ".arp/generated/php-ci-bootstrap.sh",
-            "sha256": "d3d059a66a0c113af294f45b62a252240f460d49b6877d19c264a9062b4ebf10"
+            "sha256": "c9981ff4b68ea63842932bdd882b115f0f2a182cb64d12512300d9e521738b3a"
         },
         "gitlab": {
             "path": ".gitlab/standards.yml",
