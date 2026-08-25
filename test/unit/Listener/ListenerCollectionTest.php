@@ -8,7 +8,9 @@ use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use Arp\EventDispatcher\Listener\ListenerCollection;
 use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
+#[CoversClass(ListenerCollection::class)]
 final class ListenerCollectionTest extends MockeryTestCase
 {
     public function testImplementsListenerCollectionInterface(): void

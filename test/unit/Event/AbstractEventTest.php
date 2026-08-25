@@ -7,11 +7,10 @@ namespace ArpTest\EventDispatcher\Event;
 use Arp\EventDispatcher\Event\AbstractEvent;
 use Arp\EventDispatcher\Event\Parameters;
 use ArpTest\EventDispatcher\Fixtures\ParameterizedEvent;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(AbstractEvent::class)]
-#[CoversClass(Parameters::class)]
 final class AbstractEventTest extends MockeryTestCase
 {
     public function testConstructorPreservesArrayParameters(): void
@@ -23,7 +22,7 @@ final class AbstractEventTest extends MockeryTestCase
 
         $event = new ParameterizedEvent($params);
 
-        self::assertSame($params, $event->getParameters()->getParams());
+        $this->assertSame($params, $event->getParameters()->getParams());
     }
 
     public function testConstructorPreservesTraversableParameters(): void
@@ -35,7 +34,7 @@ final class AbstractEventTest extends MockeryTestCase
 
         $event = new ParameterizedEvent(new \ArrayIterator($params));
 
-        self::assertSame($params, $event->getParameters()->getParams());
+        $this->assertSame($params, $event->getParameters()->getParams());
     }
 
     public function testConstructorPreservesParametersInterfaceInstance(): void
@@ -44,7 +43,7 @@ final class AbstractEventTest extends MockeryTestCase
 
         $event = new ParameterizedEvent($params);
 
-        self::assertSame($params, $event->getParameters());
+        $this->assertSame($params, $event->getParameters());
     }
 
     public function testConstructorRejectsNonStringParameterKeys(): void

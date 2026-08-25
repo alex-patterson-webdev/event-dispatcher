@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
-use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\EventDispatcher;
 use Arp\EventDispatcher\Listener\AddableListenerProviderInterface;
 use Arp\EventDispatcher\Listener\AddListenerAwareInterface;
@@ -18,7 +17,6 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\StoppableEventInterface;
 
 #[CoversClass(EventDispatcher::class)]
-#[CoversClass(AbstractEventDispatcher::class)]
 final class EventDispatcherTest extends MockeryTestCase
 {
     private AddableListenerProviderInterface&MockInterface $listenerProvider;

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher;
 
-use Arp\EventDispatcher\AbstractEventDispatcher;
 use Arp\EventDispatcher\ImmutableEventDispatcher;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Mockery\MockInterface;
@@ -13,7 +12,6 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\EventDispatcher\ListenerProviderInterface;
 
 #[CoversClass(ImmutableEventDispatcher::class)]
-#[CoversClass(AbstractEventDispatcher::class)]
 final class ImmutableEventDispatcherTest extends MockeryTestCase
 {
     private ListenerProviderInterface&MockInterface $listenerProvider;

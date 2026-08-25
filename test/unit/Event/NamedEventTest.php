@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher\Event;
 
-use Arp\EventDispatcher\Event\AbstractEvent;
 use Arp\EventDispatcher\Event\NamedEvent;
 use Arp\EventDispatcher\Event\ParametersInterface;
 use Arp\EventDispatcher\Resolver\EventNameAwareInterface;
@@ -13,7 +12,6 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(NamedEvent::class)]
-#[CoversClass(AbstractEvent::class)]
 final class NamedEventTest extends MockeryTestCase
 {
     /**
