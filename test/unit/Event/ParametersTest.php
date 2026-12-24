@@ -48,49 +48,153 @@ final class ParametersTest extends MockeryTestCase
         $this->assertSame($data, $params->getParams());
     }
 
-    public function testConstructorRejectsNonStringParameterKeys(): void
+    /**
+     * PHP turns a numeric string array key into an integer, so both forms must give the same parameter name.
+     *
+     * @param \Closure(): Parameters $create
+     */
+    #[DataProvider('getNumericNameData')]
+    public function testNumericNameIsAvailableAsString(\Closure $create): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
+        $params = $create();
 
-        new Parameters(['foo' => 'bar', 0 => 'zero']);
+        $this->assertSame(['foo', '1'], $params->getKeys());
+        $this->assertSame(['bar', 'one'], $params->getValues());
+        $this->assertTrue($params->hasParam('1'));
+        $this->assertSame('one', $params->getParam('1'));
+        $this->assertTrue(isset($params['1']));
+        $this->assertTrue(isset($params[1]));
+        $this->assertSame('one', $params['1']);
+        $this->assertSame('one', $params[1]);
     }
 
-    public function testSetParamsRejectsNonStringParameterKeysWithoutChangingExistingParams(): void
+    /**
+     * @return array<string, array{\Closure(): Parameters}>
+     */
+    public static function getNumericNameData(): array
+    {
+        return [
+            'constructor' => [
+                static fn (): Parameters => new Parameters(['foo' => 'bar', '1' => 'one']),
+            ],
+
+            'setParams()' => [
+                static function (): Parameters {
+                    $params = new Parameters();
+                    $params->setParams(['foo' => 'bar', '1' => 'one']);
+
+                    return $params;
+                },
+            ],
+
+            'setParam()' => [
+                static function (): Parameters {
+                    $params = new Parameters(['foo' => 'bar']);
+                    $params->setParam('1', 'one');
+
+                    return $params;
+                },
+            ],
+
+            'array access with a string' => [
+                static function (): Parameters {
+                    $params = new Parameters(['foo' => 'bar']);
+                    $params['1'] = 'one';
+
+                    return $params;
+                },
+            ],
+
+            'array access with an integer' => [
+                static function (): Parameters {
+                    $params = new Parameters(['foo' => 'bar']);
+                    $params[1] = 'one';
+
+                    return $params;
+                },
+            ],
+        ];
+    }
+
+    public function testSetParamsReplacesNumericNames(): void
+    {
+        $params = new Parameters();
+        $params->setParam('1', 'one');
+
+        $params->setParams(['foo' => 'bar']);
+
+        $this->assertSame(['foo' => 'bar'], $params->getParams());
+    }
+
+    public function testRemoveParamsWithoutNamesDeletesNumericNames(): void
+    {
+        $params = new Parameters(['foo' => 'bar']);
+        $params->setParam('1', 'one');
+
+        $params->removeParams();
+
+        $this->assertTrue($params->isEmpty());
+    }
+
+    public function testRemoveParamsDeletesNumericNames(): void
+    {
+        $params = new Parameters(['foo' => 'bar', '1' => 'one', '2' => 'two']);
+
+        $params->removeParams(['1', 2]);
+
+        $this->assertSame(['foo' => 'bar'], $params->getParams());
+    }
+
+    public function testOffsetUnsetDeletesNumericNames(): void
+    {
+        $params = new Parameters(['foo' => 'bar', '1' => 'one', '2' => 'two']);
+
+        unset($params['1'], $params[2]);
+
+        $this->assertSame(['foo' => 'bar'], $params->getParams());
+    }
+
+    #[DataProvider('getInvalidNameData')]
+    public function testArrayAccessRejectsInvalidParameterNames(mixed $name, string $type): void
+    {
+        $params = new Parameters(['foo' => 'bar']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(sprintf('Parameter keys must be strings; %s key provided', $type));
+
+        /** @phpstan-ignore argument.type (the test passes invalid names on purpose) */
+        $params->offsetSet($name, 'value');
+    }
+
+    #[DataProvider('getInvalidNameData')]
+    public function testRemoveParamsRejectsInvalidNamesWithoutChangingExistingParams(mixed $name, string $type): void
     {
         $existing = ['foo' => 'bar'];
         $params = new Parameters($existing);
 
         try {
-            $params->setParams(['baz' => 'bat', 0 => 'zero']);
+            $params->removeParams(['foo', $name]);
         } catch (\InvalidArgumentException $e) {
-            $this->assertSame('Parameter keys must be strings; int key provided', $e->getMessage());
+            $this->assertSame(sprintf('Parameter keys must be strings; %s key provided', $type), $e->getMessage());
             $this->assertSame($existing, $params->getParams());
 
             return;
         }
 
-        $this->fail('Expected invalid parameter key to be rejected.');
+        $this->fail('Expected invalid parameter name to be rejected.');
     }
 
-    public function testArrayAccessRejectsNonStringParameterKeys(): void
+    /**
+     * @return array<string, array{mixed, string}>
+     */
+    public static function getInvalidNameData(): array
     {
-        $params = new Parameters(['foo' => 'bar']);
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
-
-        $params->offsetSet(0, 'zero');
-    }
-
-    public function testRemoveParamsRejectsNonStringParameterNames(): void
-    {
-        $params = new Parameters(['foo' => 'bar']);
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
-
-        $params->removeParams([0]);
+        return [
+            'null' => [null, 'null'],
+            'boolean' => [true, 'bool'],
+            'float' => [1.5, 'float'],
+            'object' => [new \stdClass(), 'stdClass'],
+        ];
     }
 
     /**

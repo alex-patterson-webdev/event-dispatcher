@@ -11,7 +11,6 @@ final class Parameters implements ParametersInterface
      */
     public function __construct(private array $params = [])
     {
-        $this->setParams($params);
     }
 
     public function count(): int
@@ -34,14 +33,7 @@ final class Parameters implements ParametersInterface
      */
     public function setParams(array $params): void
     {
-        foreach (array_keys($params) as $name) {
-            $this->assertStringKey($name);
-        }
-
-        $this->removeParams();
-        foreach ($params as $name => $value) {
-            $this->setParam($name, $value);
-        }
+        $this->params = $params;
     }
 
     /**
@@ -50,11 +42,12 @@ final class Parameters implements ParametersInterface
     public function removeParams(array $params = []): void
     {
         if (empty($params)) {
-            $params = $this->getKeys();
+            $this->params = [];
+
+            return;
         }
 
-        foreach ($params as $name) {
-            $this->assertStringKey($name);
+        foreach (array_map($this->resolveName(...), $params) as $name) {
             $this->removeParam($name);
         }
     }
@@ -64,7 +57,7 @@ final class Parameters implements ParametersInterface
      */
     public function getKeys(): array
     {
-        return array_keys($this->params);
+        return array_map(strval(...), array_keys($this->params));
     }
 
     public function getValues(): array
@@ -74,9 +67,7 @@ final class Parameters implements ParametersInterface
 
     public function offsetExists(mixed $offset): bool
     {
-        $this->assertStringKey($offset);
-
-        return $this->hasParam($offset);
+        return $this->hasParam($this->resolveName($offset));
     }
 
     /**
@@ -91,9 +82,7 @@ final class Parameters implements ParametersInterface
 
     public function offsetGet(mixed $offset): mixed
     {
-        $this->assertStringKey($offset);
-
-        return $this->getParam($offset);
+        return $this->getParam($this->resolveName($offset));
     }
 
     public function getParam(string $name, mixed $default = null): mixed
@@ -107,9 +96,7 @@ final class Parameters implements ParametersInterface
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        $this->assertStringKey($offset);
-
-        $this->setParam($offset, $value);
+        $this->setParam($this->resolveName($offset), $value);
     }
 
     public function setParam(string $name, mixed $value): void
@@ -119,9 +106,7 @@ final class Parameters implements ParametersInterface
 
     public function offsetUnset(mixed $offset): void
     {
-        $this->assertStringKey($offset);
-
-        $this->removeParam($offset);
+        $this->removeParam($this->resolveName($offset));
     }
 
     public function removeParam(string $name): bool
@@ -135,7 +120,7 @@ final class Parameters implements ParametersInterface
     }
 
     /**
-     * @return \ArrayIterator<string, mixed>
+     * @return \ArrayIterator<array-key, mixed>
      */
     public function getIterator(): \ArrayIterator
     {
@@ -143,14 +128,14 @@ final class Parameters implements ParametersInterface
     }
 
     /**
-     * @throws \InvalidArgumentException
+     * PHP turns numeric string array keys into integers, so an integer is accepted as the same parameter name.
      *
-     * @phpstan-assert string $name
+     * @throws \InvalidArgumentException
      */
-    private function assertStringKey(mixed $name): void
+    private function resolveName(mixed $name): string
     {
-        if (is_string($name)) {
-            return;
+        if (is_string($name) || is_int($name)) {
+            return (string) $name;
         }
 
         throw new \InvalidArgumentException(

@@ -176,8 +176,9 @@ $listener = new LazyListener($factory, 'createListener', 'handle');
 ```
 
 If an explicit factory method is supplied, it is used before treating an invokable factory object as a generic callable.
-The resolved listener may be callable itself or expose the configured listener method. Invalid factories or listeners
-throw `Arp\EventDispatcher\Listener\Exception\EventListenerException`.
+If an explicit listener method is supplied, it is always called on the resolved listener, even when the listener is
+invokable. Without one, the resolved listener must be callable itself. Invalid factories or listeners throw
+`Arp\EventDispatcher\Listener\Exception\EventListenerException`.
 
 ## Event Parameters
 
@@ -198,7 +199,9 @@ $event = new UserRegistered(new ArrayIterator([
 $email = $event->getParam('email');
 ```
 
-Parameter keys must be strings. Numeric or non-string keys throw `InvalidArgumentException` with a clear message.
+Parameter names are strings. Numeric names, such as `'1'`, are accepted, and `getKeys()` returns them as strings. PHP
+turns numeric string array keys into integers, so an integer key is treated as the same name, and `getParams()` and
+iteration return it as an integer. Other key types throw `InvalidArgumentException` with a clear message.
 
 `Arp\EventDispatcher\Event\ImmutableParameters` wraps a `ParametersInterface` and preserves the existing no-op mutation
 behavior for setter and remover methods.

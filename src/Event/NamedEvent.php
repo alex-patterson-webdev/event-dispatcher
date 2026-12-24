@@ -11,7 +11,7 @@ class NamedEvent extends AbstractEvent implements EventNameAwareInterface
     protected string $eventName;
 
     /**
-     * @param array<string, mixed> $params
+     * @param array<array-key, mixed> $params
      */
     public function __construct(string $eventName, array $params = [])
     {

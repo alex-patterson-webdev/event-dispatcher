@@ -12,14 +12,12 @@ class LazyListener
 
     private string $factoryMethodName = '__invoke';
 
-    private string $listenerMethodName = '__invoke';
-
     private bool $useFactoryMethod = false;
 
     public function __construct(
         callable|object $factory,
         ?string $factoryMethodName = null,
-        ?string $listenerMethodName = null,
+        private readonly ?string $listenerMethodName = null,
     ) {
         if (is_object($factory) && null !== $factoryMethodName) {
             $this->factory = $factory;
@@ -31,7 +29,6 @@ class LazyListener
         }
 
         $this->factoryMethodName = $factoryMethodName ?? $this->factoryMethodName;
-        $this->listenerMethodName = $listenerMethodName ?? $this->listenerMethodName;
     }
 
     /**
@@ -55,12 +52,17 @@ class LazyListener
             );
         }
 
-        $listener = is_callable($listener) ? $listener : [$listener, $this->listenerMethodName];
+        $listenerMethodName = $this->listenerMethodName ?? '__invoke';
+
+        if (null !== $this->listenerMethodName || !is_callable($listener)) {
+            $listener = [$listener, $listenerMethodName];
+        }
+
         if (!is_callable($listener)) {
             throw new EventListenerException(
                 sprintf(
                     'The method \'%s\' is not callable for lazy load event listener \'%s\'',
-                    $this->listenerMethodName,
+                    $listenerMethodName,
                     $this->getCallableTargetType($listener),
                 ),
             );
