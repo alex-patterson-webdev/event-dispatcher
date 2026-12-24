@@ -46,12 +46,11 @@ final class AbstractEventTest extends MockeryTestCase
         $this->assertSame($params, $event->getParameters());
     }
 
-    public function testConstructorRejectsNonStringParameterKeys(): void
+    public function testConstructorAcceptsNumericParameterNames(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('Parameter keys must be strings; int key provided');
+        $event = new ParameterizedEvent(new \ArrayIterator(['foo' => 'bar', '1' => 'one']));
 
-        /** @phpstan-ignore-next-line intentionally testing invalid parameter keys */
-        new ParameterizedEvent(['foo' => 'bar', 0 => 'zero']);
+        $this->assertSame(['foo', '1'], $event->getParameters()->getKeys());
+        $this->assertSame('one', $event->getParam('1'));
     }
 }

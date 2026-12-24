@@ -105,6 +105,53 @@ final class LazyListenerTest extends MockeryTestCase
         $this->assertSame('from-create', $lazyListener(new \stdClass()));
     }
 
+    public function testExplicitListenerMethodTakesPrecedenceOverInvokableListener(): void
+    {
+        $listener = new class () {
+            public function __invoke(object $event): string
+            {
+                return 'from-invoke';
+            }
+
+            public function handle(object $event): string
+            {
+                return 'from-handle';
+            }
+        };
+
+        $lazyListener = new LazyListener(static fn () => $listener, null, 'handle');
+
+        $this->assertSame('from-handle', $lazyListener(new \stdClass()));
+    }
+
+    public function testInvokeWillThrowEventListenerExceptionIfTheExplicitListenerMethodIsMissing(): void
+    {
+        $listener = static fn (): string => 'from-closure';
+
+        $lazyListener = new LazyListener(static fn () => $listener, null, 'handle');
+
+        $this->expectException(EventListenerException::class);
+        $this->expectExceptionMessage(
+            'The method \'handle\' is not callable for lazy load event listener \'Closure\'',
+        );
+
+        $lazyListener(new \stdClass());
+    }
+
+    public function testInvokableListenerIsCalledWithoutListenerMethod(): void
+    {
+        $listener = new class () {
+            public function __invoke(object $event): string
+            {
+                return 'from-invoke';
+            }
+        };
+
+        $lazyListener = new LazyListener(static fn () => $listener);
+
+        $this->assertSame('from-invoke', $lazyListener(new \stdClass()));
+    }
+
     /**
      * @return array<mixed>
      */

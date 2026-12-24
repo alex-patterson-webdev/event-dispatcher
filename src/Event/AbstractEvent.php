@@ -9,7 +9,7 @@ abstract class AbstractEvent implements ParametersAwareInterface
     use ParametersAwareTrait;
 
     /**
-     * @param ParametersInterface|iterable<string, mixed> $params
+     * @param ParametersInterface|iterable<array-key, mixed> $params
      */
     public function __construct(iterable $params = [])
     {

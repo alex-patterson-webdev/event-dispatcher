@@ -29,7 +29,10 @@
 - `NamedEvent` and `EventNameAwareInterface` support string event names.
 - Provider reads currently create missing listener collections.
 - Listeners added during dispatch do not affect the active dispatch, but may affect later dispatches.
-- `Parameters` is string-keyed. Invalid keys should fail with a clear exception.
+- `Parameters` is string-keyed. An integer key is the same name as its numeric string, because PHP converts array keys.
+  Other key types should fail with a clear exception.
+- `LazyListener` always uses an explicit listener method, and uses an explicit factory method when the factory is an
+  object, even when that listener or factory is invokable.
 - `ImmutableParameters` setter/remover methods intentionally perform no mutation.
 - `AggregateListenerInterface` is public extension API for aggregates that register listeners through an
   `AddListenerAwareInterface` boundary.
