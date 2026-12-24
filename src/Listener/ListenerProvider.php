@@ -11,12 +11,14 @@ use Arp\EventDispatcher\Resolver\Exception\EventNameResolverException;
 
 class ListenerProvider implements AddableListenerProviderInterface
 {
-    /**
-     * @var array<ListenerCollectionInterface>
-     */
-    protected array $collections = [];
-
     protected EventNameResolverInterface $eventNameResolver;
+
+    /**
+     * @var array<array-key, array<int, array{callable, int}>> Listeners and priorities, by event name and order added
+     */
+    private array $listeners = [];
+
+    private int $listenerCount = 0;
 
     public function __construct(?EventNameResolverInterface $eventNameResolver = null)
     {
@@ -24,13 +26,33 @@ class ListenerProvider implements AddableListenerProviderInterface
     }
 
     /**
+     * Returns a new collection each time. Adding a listener to it does not add the listener to the provider.
+     *
      * @return iterable<callable>&ListenerCollectionInterface
      *
      * @throws EventListenerException
      */
     public function getListenersForEvent(object $event): iterable
     {
-        return $this->getOrCreateListenerCollection($event);
+        try {
+            $eventNames = $this->resolveEventNames($event);
+        } catch (EventNameResolverException $e) {
+            throw $this->createResolverException($e);
+        }
+
+        $matches = [];
+        foreach ($eventNames as $eventName) {
+            $matches += $this->listeners[$eventName] ?? [];
+        }
+
+        ksort($matches);
+
+        $collection = $this->createListenerCollection();
+        foreach ($matches as [$listener, $priority]) {
+            $collection->addListener($listener, $priority);
+        }
+
+        return $collection;
     }
 
     /**
@@ -38,7 +60,7 @@ class ListenerProvider implements AddableListenerProviderInterface
      */
     public function addListenerForEvent(object|string $event, callable $listener, int $priority = 1): void
     {
-        $this->getOrCreateListenerCollection($event)->addListener($listener, $priority);
+        $this->listeners[$this->resolveEventName($event)][$this->listenerCount++] = [$listener, $priority];
     }
 
     /**
@@ -48,13 +70,26 @@ class ListenerProvider implements AddableListenerProviderInterface
      */
     public function addListenersForEvent(object|string $event, iterable $listeners, int $priority = 1): void
     {
-        $this->getOrCreateListenerCollection($event)->addListeners($listeners, $priority);
+        $eventName = $this->resolveEventName($event);
+
+        foreach ($listeners as $listener) {
+            if (!is_callable($listener)) {
+                throw new EventListenerException(
+                    sprintf(
+                        'Event listeners must be callable; %s provided',
+                        get_debug_type($listener),
+                    ),
+                );
+            }
+
+            $this->listeners[$eventName][$this->listenerCount++] = [$listener, $priority];
+        }
     }
 
     /**
-     * @param array<callable> $listeners
+     * Creates the collection that is returned for one event.
      *
-     * @return ListenerCollectionInterface<callable>
+     * @param array<callable> $listeners
      */
     protected function createListenerCollection(array $listeners = []): ListenerCollectionInterface
     {
@@ -62,27 +97,44 @@ class ListenerProvider implements AddableListenerProviderInterface
     }
 
     /**
+     * Returns every name that a listener can be registered for to receive the event: the event name, then the event's
+     * class, parent classes and interfaces. Override this method to change which listeners match.
+     *
+     * @return list<string>
+     *
+     * @throws EventNameResolverException
+     */
+    protected function resolveEventNames(object $event): array
+    {
+        return [
+            $this->eventNameResolver->resolveEventName($event),
+            $event::class,
+            ...array_values(class_parents($event)),
+            ...array_values(class_implements($event)),
+        ];
+    }
+
+    /**
      * @throws EventListenerException
      */
-    private function getOrCreateListenerCollection(string|object $event): ListenerCollectionInterface
+    private function resolveEventName(string|object $event): string
     {
         try {
-            $eventName = $this->eventNameResolver->resolveEventName($event);
+            return $this->eventNameResolver->resolveEventName($event);
         } catch (EventNameResolverException $e) {
-            throw new EventListenerException(
-                sprintf(
-                    'Failed to resolve the event name : %s',
-                    $e->getMessage(),
-                ),
-                $e->getCode(),
-                $e,
-            );
+            throw $this->createResolverException($e);
         }
+    }
 
-        if (!isset($this->collections[$eventName])) {
-            $this->collections[$eventName] = $this->createListenerCollection();
-        }
-
-        return $this->collections[$eventName];
+    private function createResolverException(EventNameResolverException $e): EventListenerException
+    {
+        return new EventListenerException(
+            sprintf(
+                'Failed to resolve the event name : %s',
+                $e->getMessage(),
+            ),
+            $e->getCode(),
+            $e,
+        );
     }
 }

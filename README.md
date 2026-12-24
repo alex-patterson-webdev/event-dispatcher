@@ -102,19 +102,44 @@ Ordering rules:
 
 - Higher numeric priority runs before lower priority.
 - Same-priority listeners run in insertion order.
-- Iteration clones the queue before dispatch.
+- Iteration clones the queue.
 
-Because dispatch iterates over a cloned queue, listeners added during a dispatch do not affect the active dispatch. They
-can affect later dispatches through the same provider.
+The provider creates a new collection for each event, so listeners added during a dispatch do not affect the active
+dispatch. They can affect later dispatches through the same provider. Adding a listener to a returned collection does
+not add it to the provider.
 
 ### Extension Contracts
 
 `AggregateListenerInterface` is public extension API for listener aggregates that register their listeners through an
 `AddListenerAwareInterface` boundary. `NamedEvent::$eventName` and `ListenerProvider::$eventNameResolver` remain
-protected mutable extension points for compatible subclasses.
+protected mutable extension points for compatible subclasses. Subclasses of `ListenerProvider` can also override
+`resolveEventNames()`, to change which listeners match an event, and `createListenerCollection()`.
 
 `PriorityQueue` is deliberately final: its comparison implementation protects higher-priority-first ordering and
 same-priority insertion order.
+
+## Event Matching
+
+As [PSR-14](https://www.php-fig.org/psr/psr-14/) requires, an event reaches the listeners registered for its class, its
+parent classes and its interfaces. It also reaches the listeners registered for its event name.
+
+- Priority, then insertion order, applies across all matching listeners, whichever type they were registered for.
+- Each registration is one call. A listener registered for both a parent and a child is called twice for the child.
+- A listener registered for a child class is not called for a parent event.
+
+To match only the exact event name, override `resolveEventNames()`:
+
+```php
+use Arp\EventDispatcher\Listener\ListenerProvider;
+
+final class ExactListenerProvider extends ListenerProvider
+{
+    protected function resolveEventNames(object $event): array
+    {
+        return [$this->eventNameResolver->resolveEventName($event)];
+    }
+}
+```
 
 ## Event Names
 
@@ -124,10 +149,8 @@ same-priority insertion order.
 - `EventNameAwareInterface` input returns `getEventName()`
 - other objects resolve to `get_class($event)`
 
-The provider uses exact event-name matching. Registering a listener for a parent class or interface does not match child
-event objects unless a custom resolver returns that exact name.
-
-`Arp\EventDispatcher\Event\NamedEvent` is a convenience event for string event names:
+`Arp\EventDispatcher\Event\NamedEvent` is a convenience event for string event names. It also reaches listeners
+registered for `NamedEvent::class`:
 
 ```php
 use Arp\EventDispatcher\Event\NamedEvent;
@@ -162,8 +185,8 @@ final class UserRegistered implements StoppableEventInterface
 }
 ```
 
-If an event is already stopped before dispatch, no listeners are called. If a listener stops propagation during dispatch,
-later listeners are skipped.
+If an event is already stopped before dispatch, no listeners are called. If a listener stops propagation during
+dispatch, later listeners are skipped.
 
 ## Lazy Listeners
 
