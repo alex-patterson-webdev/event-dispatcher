@@ -58,10 +58,13 @@
 - Before finishing implementation work, run `bin/qa`, or report clearly why it could not be run. It runs Composer
   validation and platform checks, PHPUnit, PHPStan, coding-standard checks, and a security audit.
 - GitLab CI runs the same QA on PHP 8.4 for merge requests, `master`, and release tags.
+- GitLab is the main repository. GitHub receives the same commits, where GitHub Actions runs QA on PHP 8.4 and 8.5, so
+  everything committed must be safe to publish.
 - `composer.lock` is committed as a reproducible development and validation artifact. It does not constrain the
   dependency graph selected by downstream consumers of this library.
 
 ## Documentation
 
 - Document public concepts and intentional behavior when they change.
+- Record every change that affects users in `CHANGELOG.md`.
 - Keep README guidance focused on standalone component-library usage.

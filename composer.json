@@ -1,8 +1,14 @@
 {
     "name": "alex-patterson-webdev/event-dispatcher",
-    "description": "Simple implementation of the PSR-14 event dispatcher",
+    "description": "A lightweight PSR-14 event dispatcher and listener provider for PHP",
     "type": "library",
     "license": "MIT",
+    "keywords": [
+        "event-dispatcher",
+        "events",
+        "listener-provider",
+        "psr-14"
+    ],
     "authors": [
         {
             "name": "Alex Patterson",
