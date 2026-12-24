@@ -210,8 +210,6 @@ Use the Docker-backed PHP 8.4 wrappers for repeatable local validation:
 ```bash
 bin/php -v
 bin/composer install
-bin/composer validate --strict
-bin/composer standards-check
 bin/composer test
 bin/composer analyse
 bin/composer cs-check
@@ -231,20 +229,7 @@ The explicit mutating formatter command is:
 bin/composer cs-fix
 ```
 
-Coverage is optional and separate from the default local test command:
+`bin/qa` runs the tests, PHPStan, the coding standards checks and a security audit.
 
-```bash
-bin/composer test-coverage
-```
-
-Development tooling is declared in `composer.json`, installed locally with Composer, and governed by
-`alex-patterson-webdev/development-standards`. The committed `composer.lock` makes development and CI validation
-reproducible; it does not constrain dependency resolution when this library is installed by a consumer.
-
-Review and apply standards projection updates explicitly:
-
-```bash
-bin/composer standards-preview
-bin/composer standards-update
-bin/composer standards-check
-```
+The committed `composer.lock` makes development and CI validation reproducible; it does not constrain dependency
+resolution when this library is installed by a consumer.

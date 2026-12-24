@@ -1,0 +1,11 @@
+includes:
+    - vendor/phpstan/phpstan-mockery/extension.neon
+
+parameters:
+    level: 9
+    paths:
+        - src
+        - test
+    parallel:
+        maximumNumberOfProcesses: 1
+    tmpDir: /tmp/event-dispatcher-phpstan
