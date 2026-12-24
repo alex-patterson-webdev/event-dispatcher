@@ -9,23 +9,17 @@
             "email": "alex.patterson.webdev@gmail.com"
         }
     ],
-    "repositories": [
-        {
-            "type": "composer",
-            "url": "https://satis.alpat.co.uk"
-        }
-    ],
     "require": {
         "php": ">=8.4",
         "psr/event-dispatcher": "^1"
     },
     "require-dev": {
-        "alex-patterson-webdev/development-standards": "0.7.1",
         "friendsofphp/php-cs-fixer": "^3.95",
         "mockery/mockery": "^1.6",
         "phpstan/phpstan": "^2.2",
         "phpstan/phpstan-mockery": "^2.0",
-        "phpunit/phpunit": "^10.5"
+        "phpunit/phpunit": "^10.5",
+        "squizlabs/php_codesniffer": "^3.13"
     },
     "provide": {
         "psr/event-dispatcher-implementation": "1.0.0"
@@ -41,38 +35,35 @@
         }
     },
     "scripts": {
-        "qa": "@standards-qa",
-        "check": "@qa",
-        "test": "php vendor/bin/phpunit --configuration=.arp/generated/phpunit.xml.dist --no-coverage --order-by=depends,defects --disallow-test-output --fail-on-risky --fail-on-warning --fail-on-incomplete",
-        "test-coverage": [
-            "@putenv XDEBUG_MODE=coverage",
-            "php vendor/bin/phpunit --configuration=.arp/generated/phpunit.xml.dist --order-by=depends,defects --disallow-test-output --fail-on-risky --fail-on-warning --fail-on-incomplete --coverage-clover=test/coverage/clover.xml"
+        "analyse": "php vendor/bin/phpstan analyse -c phpstan.neon.dist --memory-limit=512M",
+        "check": [
+            "@test",
+            "@analyse",
+            "@cs-check"
         ],
-        "analyse": "php vendor/bin/phpstan analyse --configuration=phpstan.neon --memory-limit=512M",
-        "cs-check": "@style-check",
-        "cs-fix": "@style-fix",
-        "cs-fixer-check": "@style-check",
+        "cs-check": [
+            "@phpcs-check",
+            "@cs-fixer-check"
+        ],
+        "cs-fix": "php vendor/bin/php-cs-fixer fix --config=.php-cs-fixer.dist.php --sequential",
+        "cs-fixer-check": "php vendor/bin/php-cs-fixer fix --dry-run --diff --config=.php-cs-fixer.dist.php --sequential",
         "diff-check": "git diff --check",
-        "platform": "composer check-platform-reqs --lock",
+        "phpcs-check": "php vendor/bin/phpcs -s --standard=phpcs.xml --colors src/ test/",
+        "platform": "composer check-platform-reqs",
+        "qa": [
+            "composer validate --strict",
+            "@platform",
+            "@check",
+            "@security-audit",
+            "@diff-check"
+        ],
         "security-audit": "composer audit --locked",
-        "standards-check": "php vendor/bin/arp-standards check --manifest=.arp/standards.json",
-        "standards-preview": "php vendor/bin/arp-standards preview --manifest=.arp/standards.json",
-        "standards-qa": "php vendor/bin/arp-standards qa --manifest=.arp/standards.json",
-        "standards-update": "php vendor/bin/arp-standards update --manifest=.arp/standards.json",
-        "style-check": "php vendor/bin/arp-standards style check --manifest=.arp/standards.json",
-        "style-fix": "php vendor/bin/arp-standards style fix --manifest=.arp/standards.json",
-        "arp:test": "@qa",
-        "arp:check": "@cs-check",
-        "arp:lint": "@cs-fixer-check",
-        "arp:fix": "@cs-fix",
-        "arp:analyse": "@analyse",
-        "arp:unit-test": "@test",
-        "arp:unit-test-with-coverage": "@test-coverage"
+        "test": "php vendor/bin/phpunit --no-coverage"
     },
     "config": {
         "optimize-autoloader": true,
         "platform": {
-            "php": "8.4.0"
+            "php": "8.4.1"
         },
         "sort-packages": true
     }

@@ -36,6 +36,8 @@ abstract class AbstractEventDispatcher implements EventDispatcherInterface
 
     /**
      * @param object|StoppableEventInterface $event
+     *
+     * @phpstan-impure A listener can stop the event between two calls.
      */
     protected function isPropagationStopped(object $event): bool
     {
