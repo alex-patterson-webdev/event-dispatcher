@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ArpTest\EventDispatcher\Listener;
 
+use Arp\EventDispatcher\Event\AbstractEvent;
+use Arp\EventDispatcher\Event\NamedEvent;
 use Arp\EventDispatcher\Listener\AddListenerAwareInterface;
 use Arp\EventDispatcher\Listener\Exception\EventListenerException;
 use Arp\EventDispatcher\Listener\ListenerCollection;
@@ -11,6 +13,11 @@ use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
 use Arp\EventDispatcher\Listener\ListenerProvider;
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
 use Arp\EventDispatcher\Resolver\Exception\EventNameResolverException;
+use ArpTest\EventDispatcher\Fixtures\ChildEvent;
+use ArpTest\EventDispatcher\Fixtures\ChildEventInterface;
+use ArpTest\EventDispatcher\Fixtures\ExactListenerProvider;
+use ArpTest\EventDispatcher\Fixtures\ParentEvent;
+use ArpTest\EventDispatcher\Fixtures\ParentEventInterface;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
 use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -210,5 +217,124 @@ final class ListenerProviderTest extends MockeryTestCase
                 -100,
             ],
         ];
+    }
+
+    /**
+     * @param list<array{string, string, int}> $registrations The event name, listener name and priority
+     * @param list<string>                     $expected      The listener names, in the order they are returned
+     */
+    #[DataProvider('getMatchingListenersData')]
+    public function testGetListenersForEventReturnsMatchingListenersInOrder(
+        object $event,
+        array $registrations,
+        array $expected,
+    ): void {
+        $provider = new ListenerProvider();
+
+        foreach ($registrations as [$eventName, $name, $priority]) {
+            $provider->addListenerForEvent($eventName, static fn (): string => $name, $priority);
+        }
+
+        $this->assertSame($expected, $this->callListeners($provider, $event));
+    }
+
+    /**
+     * @return array<string, array{object, list<array{string, string, int}>, list<string>}>
+     */
+    public static function getMatchingListenersData(): array
+    {
+        return [
+            'parent classes and interfaces match' => [
+                new ChildEvent(),
+                [
+                    [ParentEvent::class, 'parent', 1],
+                    [ParentEventInterface::class, 'parent interface', 1],
+                    [ChildEvent::class, 'child', 1],
+                    [ChildEventInterface::class, 'child interface', 1],
+                ],
+                ['parent', 'parent interface', 'child', 'child interface'],
+            ],
+
+            'child listeners do not match a parent event' => [
+                new ParentEvent(),
+                [
+                    [ChildEvent::class, 'child', 1],
+                    [ChildEventInterface::class, 'child interface', 1],
+                    [ParentEvent::class, 'parent', 1],
+                ],
+                ['parent'],
+            ],
+
+            'priority applies before the order added, across all types' => [
+                new ChildEvent(),
+                [
+                    [ChildEvent::class, 'child low', -5],
+                    [ChildEvent::class, 'child middle', 5],
+                    [ParentEventInterface::class, 'interface middle', 5],
+                    [ParentEvent::class, 'parent high', 10],
+                    [ChildEvent::class, 'child middle last', 5],
+                ],
+                ['parent high', 'child middle', 'interface middle', 'child middle last', 'child low'],
+            ],
+
+            'named events match their name and their types' => [
+                new NamedEvent('user.registered'),
+                [
+                    [AbstractEvent::class, 'parent', 1],
+                    ['user.registered', 'name', 1],
+                    ['user.removed', 'other name', 1],
+                    [NamedEvent::class, 'class', 1],
+                ],
+                ['parent', 'name', 'class'],
+            ],
+
+            'an event name equal to the class matches once' => [
+                new NamedEvent(NamedEvent::class),
+                [
+                    [NamedEvent::class, 'class', 1],
+                ],
+                ['class'],
+            ],
+        ];
+    }
+
+    public function testListenerAddedForParentAndChildIsReturnedForEachRegistration(): void
+    {
+        $listener = static fn (): string => 'called';
+        $provider = new ListenerProvider();
+        $provider->addListenerForEvent(ParentEvent::class, $listener);
+        $provider->addListenersForEvent(ChildEvent::class, [$listener]);
+
+        $this->assertSame([$listener, $listener], [...$provider->getListenersForEvent(new ChildEvent())]);
+    }
+
+    public function testListenerAddedToReturnedCollectionIsNotAddedToProvider(): void
+    {
+        $provider = new ListenerProvider();
+        $collection = $provider->getListenersForEvent(new ChildEvent());
+
+        $collection->addListener(static fn (): string => 'called');
+
+        $this->assertCount(0, $provider->getListenersForEvent(new ChildEvent()));
+    }
+
+    public function testSubclassCanKeepExactMatching(): void
+    {
+        $provider = new ExactListenerProvider();
+        $provider->addListenerForEvent(ParentEvent::class, static fn (): string => 'parent');
+        $provider->addListenerForEvent(ChildEvent::class, static fn (): string => 'child');
+
+        $this->assertSame(['child'], $this->callListeners($provider, new ChildEvent()));
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function callListeners(ListenerProvider $provider, object $event): array
+    {
+        return array_map(
+            static fn (callable $listener): mixed => $listener($event),
+            [...$provider->getListenersForEvent($event)],
+        );
     }
 }

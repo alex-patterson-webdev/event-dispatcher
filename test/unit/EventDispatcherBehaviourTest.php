@@ -13,6 +13,7 @@ use ArpTest\EventDispatcher\Fixtures\ParentEvent;
 use ArpTest\EventDispatcher\Fixtures\StoppableEvent;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Mockery\Adapter\Phpunit\MockeryTestCase;
+use Psr\EventDispatcher\StoppableEventInterface;
 
 #[CoversClass(EventDispatcher::class)]
 final class EventDispatcherBehaviourTest extends MockeryTestCase
@@ -206,7 +207,7 @@ final class EventDispatcherBehaviourTest extends MockeryTestCase
         $this->assertSame(['custom.event'], $events->all());
     }
 
-    public function testExactEventNameMatchingDoesNotMatchParentClassRegistration(): void
+    public function testParentClassListenerReceivesChildEvent(): void
     {
         $event = new ChildEvent();
         $events = new EventLog();
@@ -215,13 +216,68 @@ final class EventDispatcherBehaviourTest extends MockeryTestCase
 
         $provider->addListenerForEvent(
             ParentEvent::class,
-            static function () use ($events): void {
+            function (ParentEvent $receivedEvent) use ($event, $events): void {
+                $this->assertSame($event, $receivedEvent);
                 $events->record('parent');
             },
         );
 
         $this->assertSame($event, $dispatcher->dispatch($event));
-        $this->assertSame([], $events->all());
+        $this->assertSame(['parent'], $events->all());
+    }
+
+    public function testEventStoppedByInterfaceListenerPreventsLaterClassListeners(): void
+    {
+        $event = new StoppableEvent();
+        $events = new EventLog();
+        $provider = new ListenerProvider();
+        $dispatcher = new EventDispatcher($provider);
+
+        $provider->addListenerForEvent(
+            StoppableEventInterface::class,
+            static function (StoppableEvent $event) use ($events): void {
+                $events->record('interface');
+                $event->stop();
+            },
+        );
+        $provider->addListenerForEvent(
+            StoppableEvent::class,
+            static function () use ($events): void {
+                $events->record('class');
+            },
+        );
+
+        $dispatcher->dispatch($event);
+
+        $this->assertSame(['interface'], $events->all());
+    }
+
+    public function testParentListenerAddedDuringDispatchOnlyAffectsLaterDispatches(): void
+    {
+        $events = new EventLog();
+        $provider = new ListenerProvider();
+        $dispatcher = new EventDispatcher($provider);
+
+        $provider->addListenerForEvent(
+            ChildEvent::class,
+            static function () use ($events, $provider): void {
+                $events->record('child');
+                $provider->addListenerForEvent(
+                    ParentEvent::class,
+                    static function () use ($events): void {
+                        $events->record('parent');
+                    },
+                );
+            },
+        );
+
+        $dispatcher->dispatch(new ChildEvent());
+        $this->assertSame(['child'], $events->all());
+
+        $events->clear();
+
+        $dispatcher->dispatch(new ChildEvent());
+        $this->assertSame(['child', 'parent'], $events->all());
     }
 
     public function testListenersAddedDuringDispatchDoNotAffectActiveDispatchButAffectLaterDispatches(): void

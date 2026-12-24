@@ -25,9 +25,10 @@
 - Non-stoppable events call all matching listeners.
 - Listener priority is higher-priority first.
 - Same-priority listeners run in insertion order.
-- Event-name matching is exact. Do not change it to inheritance or interface matching without explicit approval.
-- `NamedEvent` and `EventNameAwareInterface` support string event names.
-- Provider reads currently create missing listener collections.
+- Events match listeners registered for their event name, class, parent classes, and interfaces, as PSR-14 requires.
+- Priority and insertion order apply across all matching listeners, and each registration is one call.
+- `NamedEvent` and `EventNameAwareInterface` support string event names, in addition to matching by type.
+- Provider reads store nothing, and return a new listener collection each time.
 - Listeners added during dispatch do not affect the active dispatch, but may affect later dispatches.
 - `Parameters` is string-keyed. An integer key is the same name as its numeric string, because PHP converts array keys.
   Other key types should fail with a clear exception.
@@ -38,6 +39,7 @@
   `AddListenerAwareInterface` boundary.
 - `NamedEvent::$eventName` and `ListenerProvider::$eventNameResolver` are protected extension points. Preserve their
   subclass mutability; readonly or constructor-promotion changes require explicit compatibility approval.
+- `ListenerProvider::resolveEventNames()` and `createListenerCollection()` are protected extension points.
 - `PriorityQueue` is a final ordered-collection implementation because its comparison contract protects listener
   priority and same-priority insertion order.
 
