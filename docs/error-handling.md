@@ -15,7 +15,7 @@ nav_order: 9
 
 `EventListenerException` is in the `Arp\EventDispatcher\Listener\Exception` namespace.
 
-PHP itself throws a `\TypeError` when an argument has a type that a method does not accept.
+PHP itself throws a `\TypeError` when an argument has the wrong type and PHP does not convert it.
 
 ## A listener fails
 
@@ -181,5 +181,8 @@ try {
 }
 ```
 
-Methods that take one name, such as `getParam()` and `setParam()`, declare it as a `string`, so PHP checks it and throws
-a `\TypeError`.
+Methods that take one name, such as `getParam()` and `setParam()`, declare it as a `string`, so PHP checks it:
+
+- If your file uses `strict_types`, PHP throws a `\TypeError` for anything except a string.
+- If it does not, PHP converts integers, floats, booleans and objects that have a `__toString()` method to strings. It
+  throws a `\TypeError` for anything else, such as `null` or an array.
