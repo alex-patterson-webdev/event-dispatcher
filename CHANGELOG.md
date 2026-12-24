@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [5.0.0] - 2026-12-24
 
 ### Added
 
@@ -53,7 +53,7 @@ All notable changes to this project will be documented in this file.
 
 ## [4.0.0] - 2026-08-25
 
-This version was not published on Packagist. Its changes are included in the next version.
+This version was not published on Packagist. Its changes are included in `5.0.0`.
 
 ### Changed
 
