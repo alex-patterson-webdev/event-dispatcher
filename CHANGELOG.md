@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
   listeners match an event.
 - Add a GitHub Actions workflow that runs the QA suite on PHP 8.4 and 8.5.
 - Add a security policy and this changelog.
+- Add a documentation site in `docs/`, and a test that runs every PHP example in it and in the README.
 
 ### Changed
 
@@ -21,6 +22,9 @@ All notable changes to this project will be documented in this file.
   class, parent classes and interfaces.
 - **Breaking:** `ListenerProvider::getListenersForEvent()` returns a new collection each time. Adding a listener to that
   collection no longer adds it to the provider.
+- **Breaking:** `ListenerProvider` calls `createListenerCollection()` each time an event needs its listeners, and fills
+  the collection with `addListener()`. Previously, it created one collection for each event name, and filled it when
+  listeners were registered. Subclasses must return a new collection each time.
 - `Parameters` accepts integer keys, and treats them as the same name as the numeric string. Version `4.0.0` threw an
   `InvalidArgumentException`.
 - **Breaking:** `LazyListener` throws an `EventListenerException` when it is given a listener method that the listener
@@ -34,6 +38,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Correct README examples that did not work as written. Detailed documentation moves from the README to `docs/`.
 - Accept numeric parameter names, such as `'1'`, in every `Parameters` method, and return them from `getKeys()` as
   strings. Previously, `setParams()` and `removeParams()` failed after a numeric name had been set.
 - Check every name given to `Parameters::removeParams()` before removing any of them.
@@ -61,7 +66,8 @@ This version was not published on Packagist. Its changes are included in the nex
 
 ### Fixed
 
-- Keep the parameters of events that are created with an iterable other than an array. They were ignored.
+- Keep the parameters of events that are created with a generator, or another iterable that is not an array or a
+  `ParametersInterface` object. They were ignored.
 - Call the factory method given to `LazyListener` when the factory is also invokable.
 
 ## Earlier versions
