@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
   listeners match an event.
 - Add a GitHub Actions workflow that runs the QA suite on PHP 8.4 and 8.5.
 - Add a security policy and this changelog.
+- Add a documentation site in `docs/`, and a test that runs every PHP example in it and in the README.
 
 ### Changed
 
@@ -34,6 +35,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 
+- Correct README examples that did not work as written. Detailed documentation moves from the README to `docs/`.
 - Accept numeric parameter names, such as `'1'`, in every `Parameters` method, and return them from `getKeys()` as
   strings. Previously, `setParams()` and `removeParams()` failed after a numeric name had been set.
 - Check every name given to `Parameters::removeParams()` before removing any of them.

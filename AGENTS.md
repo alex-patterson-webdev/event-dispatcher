@@ -67,4 +67,6 @@
 
 - Document public concepts and intentional behavior when they change.
 - Record every change that affects users in `CHANGELOG.md`.
-- Keep README guidance focused on standalone component-library usage.
+- Keep the README short. Detailed documentation belongs in `docs/`, with one page per topic.
+- Keep examples generic and focused on standalone component-library usage. Read each page as one PHP file: the test
+  suite runs all of its PHP examples from top to bottom.
