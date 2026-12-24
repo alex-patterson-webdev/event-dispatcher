@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- Correct the documentation on when a parameter name causes a `TypeError`, which depends on `strict_types`.
+- Add two protected members to the API reference: `AbstractEventDispatcher::isPropagationStopped()` and the `$params`
+  property of `ParametersAwareTrait`.
+
 ## [5.0.0] - 2026-12-24
 
 ### Added

@@ -23,7 +23,11 @@ that interface in your own code, because both classes are final.
 | `dispatch(object $event): object` | Call the matching listeners and return the same event |
 
 To write your own dispatcher, extend `AbstractEventDispatcher` and return a provider from its protected method
-`getListenerProvider(): ListenerProviderInterface`.
+`getListenerProvider(): ListenerProviderInterface`. Subclasses can also use or override this protected method:
+
+| Method | Purpose |
+| --- | --- |
+| `isPropagationStopped(object $event): bool` | Check if the event is stopped. It is called before the first listener and after each one |
 
 ## Register listeners
 
@@ -101,6 +105,9 @@ property.
 
 If your event already extends another class, use `Event\ParametersAwareTrait` to add the parameter methods. Call
 `setParameters()` in your constructor, because the trait starts without any.
+
+`AbstractEvent` and `NamedEvent` use this trait too. Subclasses, and classes that use the trait, can also use its
+protected property `ParametersInterface $params`, which is the object that holds the parameters.
 
 ## Parameters
 

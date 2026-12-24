@@ -103,4 +103,5 @@ These problems caused a `\TypeError` in `3.0`:
 | `addListenersForEvent()` receives something that cannot be called | `EventListenerException` |
 | A parameter name in array access or `removeParams()` is not a string or an integer | `\InvalidArgumentException` |
 
-Methods that take one parameter name, such as `getParam()`, still cause a `\TypeError`.
+Methods that take one parameter name, such as `getParam()`, have not changed. PHP still throws a `\TypeError` for a name
+that it [does not accept as a string](error-handling.md#a-parameter-name-is-not-valid).

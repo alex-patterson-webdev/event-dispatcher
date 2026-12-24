@@ -25,9 +25,14 @@ final class DocumentationTest extends MockeryTestCase
     private const string ROOT = __DIR__ . '/../../';
 
     /**
-     * Other fences, code that is indented by four spaces or a tab, HTML and Jekyll tags.
+     * Other fences, HTML and Jekyll tags.
      */
-    private const string UNSUPPORTED_CODE = '/`{3}|~{3}|^[\s>*+-]*(?: {4}|\t)|<pre\b|{%-?\s*highlight\b/i';
+    private const string UNSUPPORTED_CODE = '/`{3}|~{3}|<pre\b|{%-?\s*highlight\b/i';
+
+    /**
+     * Four spaces or a tab, which Markdown uses for code and for deeply nested lists.
+     */
+    private const string DEEP_INDENTATION = '/^[\s>*+-]*(?: {4}|\t)/';
 
     private const string END_OF_PAGE = 'end of page';
 
@@ -105,6 +110,22 @@ final class DocumentationTest extends MockeryTestCase
         yield 'longer closing fence' => ["```php\n\$a = 1;\n````\n", 3];
         yield 'fence that is not closed' => ["Text.\n\n```php\nassert(true);\n", 3];
         yield 'fence that is not closed before another' => ["```bash\nls\n\n```php\nassert(false);\n```\n", 4];
+    }
+
+    public function testExplainsWhyADeeplyNestedListIsRejected(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage(
+            'docs/page.md, line 3: this line is indented by four spaces or a tab, so it could be code that would not '
+            . 'be tested. Do not indent code. Indent nested lists by two or three spaces, with at most two levels.',
+        );
+
+        self::findCode('docs/page.md', "- One\n  - Two\n    - Three\n");
+    }
+
+    public function testAllowsAListWithTwoLevels(): void
+    {
+        $this->assertSame("\n\n\n\n\n", self::findCode('docs/page.md', "- One\n  - Two\n1. One\n   - Two\n"));
     }
 
     public function testFindsPagesInSubdirectories(): void
@@ -211,6 +232,16 @@ final class DocumentationTest extends MockeryTestCase
                     sprintf(
                         '%s, line %d: this code would not be tested. Start it with "```php" or "```bash" and end it '
                         . 'with "```", each alone on its line.',
+                        $page,
+                        $index + 1,
+                    ),
+                );
+            } elseif (null === $language && 1 === preg_match(self::DEEP_INDENTATION, $line)) {
+                throw new \UnexpectedValueException(
+                    sprintf(
+                        '%s, line %d: this line is indented by four spaces or a tab, so it could be code that would '
+                        . 'not be tested. Do not indent code. Indent nested lists by two or three spaces, with at '
+                        . 'most two levels.',
                         $page,
                         $index + 1,
                     ),
