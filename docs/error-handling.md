@@ -8,12 +8,14 @@ nav_order: 9
 | Situation | Exception | When |
 | --- | --- | --- |
 | A listener fails | The listener's own exception | When the event is dispatched |
-| A lazy listener cannot be created | `EventListenerException` | When the event is dispatched |
+| A lazy listener's factory or listener cannot be called | `EventListenerException` | When the event is dispatched |
 | A list contains something that is not a listener | `EventListenerException` | When it is registered |
-| An event cannot be named | `EventListenerException` | When it is registered or dispatched |
-| A parameter name is not valid | `\InvalidArgumentException` | When the parameter is used |
+| An event cannot be named | `EventListenerException` | When a listener is added or the event is dispatched |
+| A parameter name in array access or `removeParams()` is not valid | `\InvalidArgumentException` | When the name is used |
 
 `EventListenerException` is in the `Arp\EventDispatcher\Listener\Exception` namespace.
+
+PHP itself throws a `\TypeError` when an argument has a type that a method does not accept.
 
 ## A listener fails
 
@@ -100,6 +102,18 @@ try {
 
 An exception thrown by the factory itself is passed on unchanged.
 
+One mistake is found earlier. A factory must be callable or an object, so PHP rejects anything else, such as the name of
+a function that does not exist, when you create the `LazyListener`:
+
+```php
+try {
+    new LazyListener('missing_function');
+    assert(false);
+} catch (\TypeError $e) {
+    assert(str_contains($e->getMessage(), '($factory) must be of type'));
+}
+```
+
 ## A list contains something that is not a listener
 
 ```php
@@ -123,8 +137,9 @@ assert(1 === count($provider->getListenersForEvent(new OrderShipped())));
 
 ## An event cannot be named
 
-This happens only with a [custom name resolver](listener-providers.md#change-how-events-are-named) that throws an
-`EventNameResolverException`. The original exception is available from `getPrevious()`:
+This happens when an `EventNameResolverException` is thrown by a
+[custom name resolver](listener-providers.md#change-how-events-are-named) or by the event's own
+[`getEventName()`](events.md#name-your-own-events) method. The original exception is available from `getPrevious()`:
 
 ```php
 use Arp\EventDispatcher\Resolver\EventNameResolverInterface;
@@ -146,9 +161,12 @@ try {
 }
 ```
 
+Any other exception is passed on unchanged.
+
 ## A parameter name is not valid
 
-[Parameter names](event-parameters.md#parameter-names) are strings or integers:
+Array access and `removeParams()` accept [strings and integers](event-parameters.md#parameter-names). They throw an
+`\InvalidArgumentException` for anything else:
 
 ```php
 use Arp\EventDispatcher\Event\Parameters;
@@ -162,3 +180,6 @@ try {
     assert('Parameter keys must be strings; null key provided' === $e->getMessage());
 }
 ```
+
+Methods that take one name, such as `getParam()` and `setParam()`, declare it as a `string`, so PHP checks it and throws
+a `\TypeError`.

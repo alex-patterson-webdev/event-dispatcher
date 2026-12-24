@@ -5,7 +5,8 @@ nav_order: 10
 
 # API reference
 
-All classes are in the `Arp\EventDispatcher` namespace.
+This page lists the classes and interfaces that you can use or extend, with their own constructors and methods. All of
+them are in the `Arp\EventDispatcher` namespace.
 
 ## Dispatchers
 
@@ -20,6 +21,9 @@ that interface in your own code, because both classes are final.
 | Method | Purpose |
 | --- | --- |
 | `dispatch(object $event): object` | Call the matching listeners and return the same event |
+
+To write your own dispatcher, extend `AbstractEventDispatcher` and return a provider from its protected method
+`getListenerProvider(): ListenerProviderInterface`.
 
 ## Register listeners
 
@@ -37,15 +41,30 @@ that interface in your own code, because both classes are final.
 
 | Method | Purpose |
 | --- | --- |
-| `__construct(?EventNameResolverInterface $eventNameResolver = null)` | Optionally [change how events are named](listener-providers.md#change-how-events-are-named) |
+| `__construct(?EventNameResolverInterface $eventNameResolver = null)` | Optionally [change how events are named](listener-providers.md#change-how-events-are-named). The default is `Resolver\EventNameResolver` |
 | `getListenersForEvent(object $event): iterable` | Get the matching listeners, in order |
 
-Subclasses can override these protected methods:
+Subclasses can also use these protected members:
+
+| Member | Purpose |
+| --- | --- |
+| `$eventNameResolver` | The current name resolver, which can be replaced |
+| `resolveEventNames(object $event): array` | Return every name that the event [matches](listener-providers.md#match-only-the-event-name) |
+| `createListenerCollection(array $listeners = []): ListenerCollectionInterface` | Create a new [collection](listener-providers.md#use-your-own-listener-collection) each time |
+
+## Listener collection
+
+`Listener\ListenerCollection` implements `Listener\ListenerCollectionInterface`. It is what `getListenersForEvent()`
+returns, and can be counted and iterated.
 
 | Method | Purpose |
 | --- | --- |
-| `resolveEventNames(object $event): array` | Return every name that the event matches |
-| `createListenerCollection(array $listeners = []): ListenerCollectionInterface` | Create the collection returned by `getListenersForEvent()` |
+| `__construct(iterable $listeners = [])` | Optionally add listeners with the default priority |
+| `addListener(callable $listener, int $priority = 1): void` | Add one listener |
+| `addListeners(iterable $listeners, int $priority = 1): void` | Add several listeners with the same priority |
+
+`Listener\PriorityQueue` keeps the listeners in [order](listener-order.md). It is final, so that subclasses cannot
+change that order.
 
 ## Lazy listener
 
@@ -63,7 +82,12 @@ The class is `Listener\LazyListener`.
 | `Event\AbstractEvent` | A base class for events with [parameters](event-parameters.md) |
 | `Event\NamedEvent` | An event with a [name](events.md#match-by-name) and parameters |
 
-Both have these methods:
+| Constructor | Accepts |
+| --- | --- |
+| `AbstractEvent::__construct(iterable $params = [])` | Any iterable, including a `ParametersInterface` object |
+| `NamedEvent::__construct(string $eventName, array $params = [])` | A name, and an array of parameters |
+
+Both classes have these methods, from `Event\ParametersAwareInterface`:
 
 | Method | Purpose |
 | --- | --- |
@@ -72,12 +96,24 @@ Both have these methods:
 | `getParameters(): ParametersInterface` | Get the object that holds the parameters |
 | `setParameters(ParametersInterface $params): void` | Replace that object |
 
-`NamedEvent` also has `getEventName(): string`.
+`NamedEvent` also has `getEventName(): string`. Subclasses can change the name through the protected `$eventName`
+property.
+
+If your event already extends another class, use `Event\ParametersAwareTrait` to add the parameter methods. Call
+`setParameters()` in your constructor, because the trait starts without any.
 
 ## Parameters
 
-`Event\Parameters` and `Event\ImmutableParameters` implement `Event\ParametersInterface`. The methods marked with * do
-nothing in `ImmutableParameters`.
+`Event\Parameters` and `Event\ImmutableParameters` implement `Event\ParametersInterface`.
+
+| Constructor | Purpose |
+| --- | --- |
+| `new Parameters(array $params = [])` | Parameters that can change |
+| `new ImmutableParameters(ParametersInterface $parameters)` | A wrapper that [ignores changes](event-parameters.md#prevent-changes) |
+
+Both have the methods below, and can be used with `foreach`, `isset()`, `unset()` and array access such as
+`$parameters['name']`. In `ImmutableParameters`, the methods marked with * change nothing, and `removeParam()` always
+returns `false`.
 
 | Method | Purpose |
 | --- | --- |
@@ -104,4 +140,7 @@ nothing in `ImmutableParameters`.
 
 ## Exceptions
 
-See [Error handling](error-handling.md) for when each exception is thrown.
+- `Listener\Exception\EventListenerException`
+- `Resolver\Exception\EventNameResolverException`
+
+See [Error handling](error-handling.md) for when they are thrown.

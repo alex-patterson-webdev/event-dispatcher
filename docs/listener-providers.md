@@ -108,7 +108,8 @@ $listeners = $provider->getListenersForEvent(new AccountOpened());
 assert(3 === count($listeners));
 ```
 
-You receive a new collection each time. Adding a listener to it does not add the listener to the provider.
+You receive a new collection each time, and can loop over it more than once. Adding a listener to it does not affect the
+provider, or a loop that has already started.
 
 ## Change what matches
 
@@ -143,6 +144,9 @@ assert(['short name'] === $log);
 The resolver is also used when you register a listener, so it must return a string unchanged for class names to work.
 Events still reach listeners for their class, parent classes and interfaces.
 
+A class that extends `ListenerProvider` can also replace the resolver later, through the protected `$eventNameResolver`
+property. Listeners that are already registered keep the name they were registered with.
+
 ### Match only the event name
 
 Extend `ListenerProvider` and override `resolveEventNames()`, which returns every name that an event matches. This
@@ -172,6 +176,48 @@ assert(0 === count($exact->getListenersForEvent(new PasswordChanged())));
 ```
 
 PSR-14 requires providers to match parent classes and interfaces, so do this only where you need it.
+
+## Use your own listener collection
+
+Extend `ListenerProvider` and override `createListenerCollection()` to return your own `ListenerCollectionInterface`.
+The provider calls it each time an event needs its listeners, then calls `addListener()` for each one that matches:
+
+```php
+use Arp\EventDispatcher\Listener\ListenerCollection;
+use Arp\EventDispatcher\Listener\ListenerCollectionInterface;
+
+final class LoggingCollection extends ListenerCollection
+{
+    /** @var list<int> */
+    public static array $priorities = [];
+
+    public function addListener(callable $listener, int $priority = 1): void
+    {
+        self::$priorities[] = $priority;
+
+        parent::addListener($listener, $priority);
+    }
+}
+
+final class LoggingProvider extends ListenerProvider
+{
+    protected function createListenerCollection(array $listeners = []): ListenerCollectionInterface
+    {
+        return new LoggingCollection($listeners);
+    }
+}
+
+$logging = new LoggingProvider();
+$logging->addListenerForEvent(AccountOpened::class, static fn (): null => null, 5);
+
+assert([] === LoggingCollection::$priorities);
+
+$logging->getListenersForEvent(new AccountOpened());
+
+assert([5] === LoggingCollection::$priorities);
+```
+
+**Return a new collection each time.** If you return the same one again, every listener is added to it again.
 
 ## Use another provider
 

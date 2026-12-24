@@ -10,8 +10,8 @@ listeners from running.
 
 ## Create an event that can stop
 
-The dispatcher calls `isPropagationStopped()` before each listener. Your event decides when to return `true`. This one
-stops as soon as it has a price:
+The dispatcher calls `isPropagationStopped()` before it looks for listeners, and again after each listener has run. Your
+event decides when to return `true`. This one stops as soon as it has a price:
 
 ```php
 use Psr\EventDispatcher\StoppableEventInterface;

@@ -96,7 +96,7 @@ assert(['report 42'] === $log);
 
 The second argument holds [parameters](event-parameters.md) for the listeners to read.
 
-A named event has a type too, so a listener for `NamedEvent::class` receives every named event:
+`NamedEvent` is a class, so a listener for `NamedEvent::class` receives every `NamedEvent`, whatever its name:
 
 ```php
 $log = [];
@@ -145,5 +145,7 @@ $log = [];
 $dispatcher->dispatch(new FileUploaded('text'));
 assert(['scan for viruses'] === $log);
 ```
+
+This class does not extend `NamedEvent`, so listeners for `NamedEvent::class` do not receive it.
 
 To change how every event is named or matched, see [Listener providers](listener-providers.md#change-what-matches).

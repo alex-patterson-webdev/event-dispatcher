@@ -70,3 +70,5 @@
 - Keep the README short. Detailed documentation belongs in `docs/`, with one page per topic.
 - Keep examples generic and focused on standalone component-library usage. Read each page as one PHP file: the test
   suite runs all of its PHP examples from top to bottom.
+- Put code in a `php` or `bash` fence of three backticks that is not indented. The test suite rejects other ways of
+  writing code, because it would not run them.

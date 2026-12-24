@@ -93,7 +93,7 @@ By default, the factory and the listener are called directly. Give method names 
 | Argument | Type | Purpose |
 | --- | --- | --- |
 | `$factory` | callable or object | Creates the listener |
-| `$factoryMethodName` | `string` or `null` | The method to call when the factory is an object |
+| `$factoryMethodName` | `string` or `null` | The method to call when the factory is an object. Leave it out for a closure |
 | `$listenerMethodName` | `string` or `null` | The method to call on the listener |
 
 ```php
@@ -121,9 +121,13 @@ $listener($event);
 assert(['Recorded'] === $event->receipts);
 ```
 
-A method that you name is always used, even if the object can also be called directly.
+A method that you name is used even if the factory object or the listener can also be called directly.
+
+A factory can also be a callable string or array, such as `[$factory, 'create']`. It already names its method, so
+`$factoryMethodName` is ignored.
 
 ## When a listener cannot be created
 
-The factory and the methods are checked when the event is dispatched, not when you register the listener. See
+A wrong method name is reported when the event is dispatched, not when you register the listener. Only a factory that is
+neither callable nor an object fails at once. See
 [Error handling](error-handling.md#a-lazy-listener-cannot-be-created).

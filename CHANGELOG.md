@@ -22,6 +22,9 @@ All notable changes to this project will be documented in this file.
   class, parent classes and interfaces.
 - **Breaking:** `ListenerProvider::getListenersForEvent()` returns a new collection each time. Adding a listener to that
   collection no longer adds it to the provider.
+- **Breaking:** `ListenerProvider` calls `createListenerCollection()` each time an event needs its listeners, and fills
+  the collection with `addListener()`. Previously, it created one collection for each event name, and filled it when
+  listeners were registered. Subclasses must return a new collection each time.
 - `Parameters` accepts integer keys, and treats them as the same name as the numeric string. Version `4.0.0` threw an
   `InvalidArgumentException`.
 - **Breaking:** `LazyListener` throws an `EventListenerException` when it is given a listener method that the listener
@@ -63,7 +66,8 @@ This version was not published on Packagist. Its changes are included in the nex
 
 ### Fixed
 
-- Keep the parameters of events that are created with an iterable other than an array. They were ignored.
+- Keep the parameters of events that are created with a generator, or another iterable that is not an array or a
+  `ParametersInterface` object. They were ignored.
 - Call the factory method given to `LazyListener` when the factory is also invokable.
 
 ## Earlier versions

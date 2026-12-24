@@ -50,7 +50,7 @@ assert('confirmed' === $event->status);
 - [Lazy listeners](lazy-listeners.md): create a listener only when it is needed.
 - [Event parameters](event-parameters.md): carry named values with an event.
 - [Error handling](error-handling.md): understand failures and find their cause.
-- [API reference](api-reference.md): every public method.
+- [API reference](api-reference.md): look up a class, constructor or method.
 - [Upgrading](upgrading.md): move from `3.0` to `5.x`.
 
 Read the examples on each page as one PHP file, from top to bottom. They use `assert()` to show what is true at that

@@ -82,7 +82,7 @@ assert($parameters->isEmpty());
 
 ## Parameter names
 
-Names are strings. A numeric name such as `'1'` works too, and an integer is read as the same name:
+Names are strings, and can be numeric:
 
 ```php
 use Arp\EventDispatcher\Event\Parameters;
@@ -90,12 +90,23 @@ use Arp\EventDispatcher\Event\Parameters;
 $parameters = new Parameters(['1' => 'one']);
 
 assert('one' === $parameters->getParam('1'));
-assert('one' === $parameters[1]);
 assert(['1'] === $parameters->getKeys());
 ```
 
-PHP turns numeric array keys into integers, so `getParams()` and `foreach` give `1` instead of `'1'`. Any other type of
-name throws an [exception](error-handling.md#a-parameter-name-is-not-valid).
+PHP turns numeric array keys into integers, so `getParams()` and `foreach` give `1` instead of `'1'`. For this reason,
+array access and `removeParams()` read an integer as the same name:
+
+```php
+assert('one' === $parameters[1]);
+
+$parameters->removeParams([1]);
+
+assert($parameters->isEmpty());
+```
+
+Methods that take one name, such as `getParam()`, need a string. If your file uses `strict_types`, convert an integer
+first, for example `getParam((string) $id)`. See [Error handling](error-handling.md#a-parameter-name-is-not-valid) for
+what happens with other types.
 
 ## Prevent changes
 
